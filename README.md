@@ -1,3 +1,7 @@
+| `flutterlink run [--project P] [--device D]` * | Runs an app; type `r` to reload, `R` to restart or `q` to stop, then Enter |
+| `flutterlink reload`, `restart`, `stop` * | Controls the running app from another terminal |
+
+\* Not in v0.1.0. Build from source to use it before the next release.
 <p align="center">
   <img src="docs/assets/banner.png" alt="FlutterLink: Android wireless debugging, without the ADB commands" width="100%">
 </p>
@@ -12,7 +16,7 @@ account, no cloud, no telemetry.
 
 **[Website and live demo](https://debudebuye.github.io/flutterlink/)**
 
-**Early development.** Wireless pairing and connecting work on Windows 11 with a
+**Early development.** Wireless pairing, connecting and running apps work on Windows 11 with a
 Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 
 | Command | What it does |
@@ -30,7 +34,7 @@ Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 All commands accept `--json`. Errors go to stderr and exit with a non-zero code.
 `doctor` exits with 1 when a required tool is missing.
 
-Running apps, logs and the desktop app are planned.
+Logs, APK builds and the desktop app are planned.
 See [docs/architecture.md](docs/architecture.md).
 
 ## Install

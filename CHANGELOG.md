@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `run`: run a Flutter app on a connected device, with hot reload and hot restart from
+  the keyboard
+- `reload`, `restart`, `stop`: control the running app from another terminal
+
 ## 0.1.0 - 2026-12-25
 
 - `doctor`: check Flutter, the Android SDK, ADB and devices

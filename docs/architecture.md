@@ -1,7 +1,7 @@
 # FlutterLink architecture
 
-Status: Phase 1 steps 1 to 4 are implemented. Not built yet:
-running apps, logs and the desktop app.
+Status: Phase 1, hot reload and hot restart are implemented. Not built yet:
+logs, APK builds and the desktop app.
 
 ## Shape
 
@@ -78,4 +78,4 @@ next starts.
 4. `projects`
 5. `flutter` detection, then `run` and `stop`
 
-Hot reload and restart follow in Phase 2 on the same `RunSession`.
+Hot reload and restart use the same `RunSession`.
