@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360">
+  <rect width="1280" height="360" fill="#0b1622"/>
+  <text x="80" y="164" fill="#f4f8fb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="84" font-weight="700" letter-spacing="-2">Flutter<tspan fill="#4cc2ff">Link</tspan></text>
+  <text x="84" y="220" fill="#a9bccb" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="28">Android wireless debugging, without the ADB commands</text>
+  <text x="84" y="280" fill="#6f8799" font-family="Consolas, Menlo, monospace" font-size="22"><tspan fill="#4cc2ff">$</tspan> flutterlink pair</text>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#f4f8fb" stroke-width="5">
+      <rect x="850" y="122" width="170" height="112" rx="10"/>
+      <path d="M826 254h218"/>
+      <rect x="1130" y="98" width="84" height="160" rx="14"/>
+      <path d="M1162 240h20"/>
+    </g>
+    <path d="M878 162l18 16-18 16M908 196h28" stroke="#4cc2ff" stroke-width="5"/>
+    <path d="M1046 178h60" stroke="#4cc2ff" stroke-width="5" stroke-dasharray="1 14"/>
+    <path d="M1156 178l12 12 22-26" stroke="#4cc2ff" stroke-width="5"/>
+  </g>
+</svg>

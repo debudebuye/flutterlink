@@ -1,0 +1,78 @@
+<p align="center">
+  <img src="docs/assets/banner.png" alt="FlutterLink: Android wireless debugging, without the ADB commands" width="100%">
+</p>
+
+[![CI](https://github.com/debudebuye/flutterlink/actions/workflows/ci.yml/badge.svg)](https://github.com/debudebuye/flutterlink/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+# FlutterLink
+
+A free, local-first tool for Flutter development with Android devices. No
+account, no cloud, no telemetry.
+
+**Early development.** Pairing and connecting have only been tested against a
+simulated phone so far. These commands exist:
+
+| Command | What it does |
+|---|---|
+| `flutterlink doctor` | Checks Flutter, the Android SDK, ADB and connected devices |
+| `flutterlink devices` | Lists devices with model, Android version and connection type |
+| `flutterlink pair [ip:port] [--code N]` | Pairs with an Android 11+ phone over Wi-Fi, connects and remembers it |
+| `flutterlink connect [ip:port]` | Reconnects the last used phone, or connects to an address |
+| `flutterlink disconnect [serial]` | Disconnects a Wi-Fi device |
+
+All commands accept `--json`. Errors go to stderr and exit with a non-zero code.
+`doctor` exits with 1 when a required tool is missing.
+
+Projects, running apps, logs and the desktop app are planned.
+See [docs/architecture.md](docs/architecture.md).
+
+## Build
+
+Requires Rust 1.88 or newer.
+
+```bash
+cargo build --release
+cargo test --workspace
+```
+
+### Windows with the GNU toolchain
+
+Rust's GNU toolchain does not include the assembler that its `dlltool` needs, so
+a plain build stops with `error calling dlltool`. Extract these MSYS2 `mingw64`
+packages into `.tools/`, giving `.tools/mingw64/bin/as.exe`: `binutils`,
+`gettext-runtime`, `libiconv`, `zlib`, `zstd` and `libwinpthread`. Then, in each
+new PowerShell window:
+
+```powershell
+. .\scripts\dev-env.ps1
+cargo test --workspace
+```
+
+Do not use LLVM's `llvm-dlltool` instead: the build succeeds, but the programs
+crash with `0xc0000005`. The MSVC toolchain should not need any of this.
+
+## Settings
+
+Tools are detected automatically. To override a path, create `settings.json` in
+`%APPDATA%\FlutterLink` (Windows) or `~/.config/flutterlink` (Linux):
+
+```json
+{
+  "flutter_sdk": "C:\\flutter",
+  "android_sdk": null,
+  "adb": null
+}
+```
+
+Set `FLUTTERLINK_CONFIG_DIR` to use another directory.
+
+## Contributing
+
+Bug reports and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md).
+Report security problems as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE). FlutterLink is an independent project, not affiliated with or
+endorsed by Google. Flutter and Android are trademarks of Google LLC.
