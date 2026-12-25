@@ -129,3 +129,13 @@ fn project_accepts_a_name_or_folder_without_select() {
     let unknown = flutterlink(config.path(), &["project", "missing"]);
     assert_eq!(unknown.status.code(), Some(1));
 }
+
+#[test]
+fn version_works_even_with_damaged_settings() {
+    let config = tempfile::tempdir().unwrap();
+    std::fs::write(config.path().join("settings.json"), "{oops").unwrap();
+    let out = flutterlink(config.path(), &["version", "--json"]);
+    assert_eq!(out.status.code(), Some(0));
+    let shown: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert_eq!(shown["version"], env!("CARGO_PKG_VERSION"));
+}

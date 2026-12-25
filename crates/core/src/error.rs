@@ -5,6 +5,7 @@ use flutterlink_flutter::{FlutterError, RunError};
 use flutterlink_projects::ProjectError;
 
 use crate::doctor::{FIX_SETTINGS, INSTALL_ADB, INSTALL_FLUTTER};
+use crate::update::UpdateError;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -20,6 +21,8 @@ pub enum Error {
     Flutter(#[from] FlutterError),
     #[error(transparent)]
     Run(#[from] RunError),
+    #[error(transparent)]
+    Update(#[from] UpdateError),
     #[error("no device is connected")]
     NoDevice,
     #[error("`{0}` is not connected and ready")]
@@ -50,6 +53,7 @@ impl Error {
             Self::Run(RunError::LaunchFailed) => {
                 Some("see the messages above; `flutterlink doctor` checks your tools")
             }
+            Self::Update(error) => Some(update_hint(error)),
             Self::NoDevice => Some("connect a phone with `flutterlink pair`, or plug one in"),
             Self::DeviceNotReady(_) => Some("run `flutterlink devices` to see serials and states"),
             Self::SeveralDevices(_) => Some("choose one with `--device <serial>`"),
@@ -62,6 +66,21 @@ impl Error {
             | Self::Run(RunError::Process(_))
             | Self::ActionFailed(_)
             | Self::Control(_) => None,
+        }
+    }
+}
+
+fn update_hint(error: &UpdateError) -> &'static str {
+    match error {
+        UpdateError::Download(_) => "check your internet connection and run the command again",
+        UpdateError::Replace { .. } => {
+            "check that you may change files in that folder and that no other FlutterLink is running"
+        }
+        UpdateError::Unsupported => {
+            "build it from source: https://github.com/debudebuye/flutterlink#build-from-source"
+        }
+        _ => {
+            "download it from https://github.com/debudebuye/flutterlink/releases/latest; your current version was not changed"
         }
     }
 }

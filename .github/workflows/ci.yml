@@ -32,3 +32,16 @@ jobs:
           cargo build --locked -p flutterlink-cli
           env -i HOME="$HOME" PATH=/usr/bin:/bin target/debug/flutterlink doctor | tee doctor.txt || true
           grep 'ADB .*standard location' doctor.txt
+      # Changes the version in Cargo.toml, so it has to stay the last step.
+      - name: Update an old version to the latest release
+        shell: bash
+        run: |
+          perl -pi -e 's/^version = "\K[^"]+/0.0.1/' Cargo.toml
+          cargo build -p flutterlink-cli
+          mkdir "$RUNNER_TEMP/old app"
+          cp target/debug/flutterlink* "$RUNNER_TEMP/old app/"
+          cd "$RUNNER_TEMP/old app"
+          ./flutterlink --version | grep -x 'flutterlink 0.0.1'
+          ./flutterlink update
+          ./flutterlink --version | tee version.txt
+          ! grep -x 'flutterlink 0.0.1' version.txt

@@ -16,5 +16,7 @@ flutterlink-flutter.workspace = true
 flutterlink-process.workspace = true
 flutterlink-projects.workspace = true
 serde.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
 thiserror.workspace = true
 tokio.workspace = true

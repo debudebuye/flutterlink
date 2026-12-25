@@ -3,6 +3,7 @@
 mod doctor;
 mod error;
 mod run;
+mod update;
 
 pub use doctor::{Check, Report, Status};
 pub use error::Error;
@@ -17,6 +18,7 @@ pub use flutterlink_flutter::{
 pub use flutterlink_projects::{Project, ProjectError, ProjectList};
 
 pub use run::{Controlled, RunTarget, run_channel};
+pub use update::{Installed, Update, UpdateError, check_update, install_update, installed};
 
 use std::path::Path;
 

@@ -2,8 +2,8 @@
 
 use anstream::{eprintln, println};
 use flutterlink_core::{
-    Action, Connected, Connection, Controlled, Device, DeviceState, Error, Paired, Project,
-    ProjectList, Report, RunEnd, RunEvent, Status,
+    Action, Connected, Connection, Controlled, Device, DeviceState, Error, Installed, Paired,
+    Project, ProjectList, Report, RunEnd, RunEvent, Status, Update,
 };
 use owo_colors::OwoColorize;
 use serde::Serialize;
@@ -17,6 +17,28 @@ pub fn error(error: &Error) {
     eprintln!("{} {error}", "error:".red().bold());
     if let Some(hint) = error.hint() {
         eprintln!("  {} {hint}", "try:".cyan());
+    }
+}
+
+pub fn version(installed: &Installed) {
+    println!("FlutterLink {}", installed.version);
+    if let Some(path) = &installed.path {
+        println!("{}", path.display());
+    }
+    progress("See if there is a newer one with `flutterlink update --check`.");
+}
+
+pub fn update(update: &Update) {
+    let Update {
+        installed, latest, ..
+    } = update;
+    if update.updated {
+        println!("{} from {installed} to {latest}.", "Updated".green());
+    } else if update.available {
+        println!("Version {latest} is available. You have {installed}.");
+        progress("Install it with `flutterlink update`.");
+    } else {
+        println!("{installed} is the latest version.");
     }
 }
 

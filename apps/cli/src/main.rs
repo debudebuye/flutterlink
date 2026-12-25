@@ -97,6 +97,14 @@ enum Command {
         /// Project name or device serial; needed only when several apps run
         app: Option<String>,
     },
+    /// Show the installed version and where it is
+    Version,
+    /// Update FlutterLink to the latest version from GitHub
+    Update {
+        /// Only say whether a newer version exists
+        #[arg(long)]
+        check: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -141,9 +149,32 @@ async fn control(
     Ok(())
 }
 
+async fn update(check_only: bool, json: bool) -> Result<(), Error> {
+    output::progress("Checking for a new version...");
+    let mut update = flutterlink_core::check_update().await?;
+    if update.available && !check_only {
+        output::progress(&format!("Downloading {}...", update.latest));
+        update = flutterlink_core::install_update(update).await?;
+    }
+    output::show(json, &update, output::update);
+    Ok(())
+}
+
 async fn execute(cli: Cli) -> Result<ExitCode, Error> {
-    let link = FlutterLink::open()?;
     let json = cli.json;
+    // These work even when the settings are damaged.
+    match cli.command {
+        Command::Version => {
+            output::show(json, &flutterlink_core::installed(), output::version);
+            return Ok(ExitCode::SUCCESS);
+        }
+        Command::Update { check } => {
+            update(check, json).await?;
+            return Ok(ExitCode::SUCCESS);
+        }
+        _ => {}
+    }
+    let link = FlutterLink::open()?;
     match cli.command {
         Command::Doctor => {
             let report = link.doctor().await;
@@ -220,6 +251,7 @@ async fn execute(cli: Cli) -> Result<ExitCode, Error> {
         }
         // Clap shows the help instead when nothing is given.
         Command::Project { .. } => {}
+        Command::Version | Command::Update { .. } => unreachable!("handled above"),
     }
     Ok(ExitCode::SUCCESS)
 }
