@@ -294,10 +294,10 @@ fn insert(saved: &mut SavedProjects, path: PathBuf) {
     }
 }
 
-/// Windows paths differ only by case for the same folder. Comparing components
+/// On Windows and macOS, paths that differ only by case are normally the same folder. Comparing components
 /// also ignores a trailing separator.
 fn same_path(a: &Path, b: &Path) -> bool {
-    if cfg!(windows) {
+    if cfg!(any(windows, target_os = "macos")) {
         let lower = |p: &Path| PathBuf::from(p.to_string_lossy().to_lowercase());
         lower(a) == lower(b)
     } else {

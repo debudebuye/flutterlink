@@ -8,13 +8,14 @@ use crate::inspect;
 const MAX_DEPTH: usize = 8;
 
 /// Folders that never hold a user's own app but can be huge.
-const SKIPPED: [&str; 16] = [
+const SKIPPED: [&str; 17] = [
     "appdata",
     "application data",
     "build",
     "go",
     "library",
     "local settings",
+    "movies",
     "music",
     "node_modules",
     "pictures",

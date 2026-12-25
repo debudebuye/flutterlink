@@ -41,6 +41,10 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             name: flutterlink-linux-x64
+          # One program for both Apple Silicon and Intel.
+          - os: macos-latest
+            target: aarch64-apple-darwin x86_64-apple-darwin
+            name: flutterlink-macos
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -53,8 +57,13 @@ jobs:
       RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v7
-      - run: rustup toolchain install stable --profile minimal --target "$TARGET"
-      - run: cargo +stable build --release --locked --target "$TARGET" -p flutterlink-cli
+      - name: Build
+        run: |
+          rustup toolchain install stable --profile minimal
+          for target in $TARGET; do
+            rustup target add --toolchain stable "$target"
+            cargo +stable build --release --locked --target "$target" -p flutterlink-cli
+          done
       - name: Package
         run: |
           mkdir -p "dist/$NAME"
@@ -64,6 +73,13 @@ jobs:
             cp "../target/$TARGET/release/flutterlink.exe" "$NAME/"
             "$NAME/flutterlink.exe" --version
             7z a "$NAME.zip" "$NAME"
+          elif [ "$RUNNER_OS" = macOS ]; then
+            lipo -create -output "$NAME/flutterlink" ../target/*-apple-darwin/release/flutterlink
+            codesign --force --sign - "$NAME/flutterlink"
+            lipo "$NAME/flutterlink" -verify_arch arm64 x86_64
+            codesign --verify "$NAME/flutterlink"
+            "$NAME/flutterlink" --version
+            tar -czf "$NAME.tar.gz" "$NAME"
           else
             cp "../target/$TARGET/release/flutterlink" "$NAME/"
             "$NAME/flutterlink" --version

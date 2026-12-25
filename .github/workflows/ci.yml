@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -25,3 +25,10 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # GitHub's Macs have the Android SDK where Android Studio puts it.
+      - name: Find the Android SDK on macOS
+        if: runner.os == 'macOS'
+        run: |
+          unset ANDROID_HOME ANDROID_SDK_ROOT
+          cargo run --locked -p flutterlink-cli -- doctor | tee doctor.txt || true
+          grep 'ADB .*standard location' doctor.txt
