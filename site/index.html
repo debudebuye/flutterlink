@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlutterLink: Android wireless debugging without the ADB commands</title>
+<meta name="description" content="A free command-line tool that pairs Android phones over Wi-Fi, reconnects them, and finds your Flutter projects. No account, no telemetry.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="FlutterLink">
+<meta property="og:description" content="Android wireless debugging without the ADB commands.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://debudebuye.github.io/flutterlink/">
+<meta property="og:image" content="https://debudebuye.github.io/flutterlink/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://debudebuye.github.io/flutterlink/">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="./"><img src="icon.svg" alt="" width="28" height="28">FlutterLink</a>
+  <nav aria-label="Main">
+    <a href="#commands">Commands</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/debudebuye/flutterlink">GitHub</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1>Pair your phone once. Forget the ADB commands.</h1>
+    <p class="lead">FlutterLink connects Android phones over Wi-Fi, finds them again when the port changes, and keeps track of your Flutter projects. It is a free command-line tool for Windows and Linux.</p>
+    <p class="actions">
+      <a class="button" href="#install">Install</a>
+      <a href="https://github.com/debudebuye/flutterlink">View the source</a>
+    </p>
+  </section>
+
+  <section class="demo" aria-labelledby="demo-title">
+    <div class="demo-head">
+      <h2 id="demo-title">Try it here</h2>
+      <p>A simulation in your browser, with a made-up phone and projects. Pick a command or type one.</p>
+    </div>
+    <div class="stage">
+      <div class="terminal">
+        <div class="screen" id="screen" role="log" aria-label="Terminal output" tabindex="0"><pre id="output"><b class="p">$</b> flutterlink pair
+<i>Looking for a phone with its pairing screen open...</i>
+Pairing code shown on 192.168.1.20:37251: 482915
+<i>Pairing with 192.168.1.20:37251...</i>
+<b class="ok">Paired.</b>
+<b class="ok">Connected to</b> Google Pixel 7, Android 14 (API 34), 192.168.1.20:41235
+</pre></div>
+        <form id="prompt" hidden>
+          <label for="command">$ flutterlink</label>
+          <input id="command" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="help">
+          <button>Run</button>
+        </form>
+      </div>
+      <div class="phone" aria-hidden="true">
+        <div class="phone-screen" id="phone" data-state="connected">
+          <p class="phone-title">Wireless debugging</p>
+          <div class="when-pairing">
+            <p class="small">Wi-Fi pairing code</p>
+            <p class="code">482915</p>
+            <p class="small">IP address &amp; Port</p>
+            <p class="addr">192.168.1.20:37251</p>
+          </div>
+          <div class="when-idle">
+            <p class="small">IP address &amp; Port</p>
+            <p class="addr">192.168.1.20:41235</p>
+            <p class="small">Paired devices</p>
+            <p>your-computer</p>
+            <p class="small status-off">Not connected</p>
+            <p class="small status-on">Currently connected</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="picks" id="picks" hidden>
+      <button data-run="pair">pair</button>
+      <button data-run="devices">devices</button>
+      <button data-run="disconnect">disconnect</button>
+      <button data-run="connect">connect</button>
+      <button data-run="projects">projects</button>
+      <button data-run="project select shop_app">project select shop_app</button>
+      <button data-run="doctor">doctor</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="replaces">
+    <h2 id="replaces">What it saves you from</h2>
+    <div class="scroll">
+    <table class="compare">
+      <thead><tr><th scope="col">The job</th><th scope="col">With ADB</th><th scope="col">With FlutterLink</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pair a new phone</th><td>Copy the address and code into <code>adb pair</code>, then copy a second address into <code>adb connect</code></td><td><code>flutterlink pair</code>, then type the code</td></tr>
+        <tr><th scope="row">Reconnect tomorrow</th><td>Open the phone's settings, read the new port, run <code>adb connect</code> again</td><td><code>flutterlink connect</code></td></tr>
+        <tr><th scope="row">See which phone is which</th><td><code>adb devices</code>, then <code>getprop</code> for each serial</td><td><code>flutterlink devices</code></td></tr>
+        <tr><th scope="row">Find an old project</th><td>Search your folders</td><td><code>flutterlink projects</code></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="split" aria-labelledby="errors">
+    <div>
+      <h2 id="errors">When something fails, it says what to do</h2>
+      <p>ADB reports a mistyped address as a "protocol fault", and can report a failed connection as a success. FlutterLink checks your input first, reads what ADB really said, and ends with a next step.</p>
+      <p>Scripts get clean output too: every command takes <code>--json</code>, errors go to stderr, and failures return a non-zero exit code.</p>
+    </div>
+    <pre class="sample" tabindex="0" aria-label="Example error"><b class="p">$</b> flutterlink pair 192.168.1.20:37251 --code 000000
+<i>Pairing with 192.168.1.20:37251...</i>
+<b class="err">error:</b> pairing failed: Wrong password or connection was dropped.
+  <b class="try">try:</b> check the code and address, and keep the pairing screen open; the code and port change each time it is opened</pre>
+  </section>
+
+  <section aria-labelledby="commands">
+    <h2 id="commands">Commands</h2>
+    <dl class="commands">
+      <div><dt><code>pair [ip:port]</code></dt><dd>Pair with an Android 11 or newer phone, connect to it and remember it</dd></div>
+      <div><dt><code>connect [ip:port]</code></dt><dd>Reconnect the phone you used last, or connect to an address</dd></div>
+      <div><dt><code>disconnect [serial]</code></dt><dd>Disconnect a Wi-Fi device</dd></div>
+      <div><dt><code>devices</code></dt><dd>List devices with model, Android version and connection type</dd></div>
+      <div><dt><code>projects [--scan]</code></dt><dd>Find and list your Flutter apps, most recently edited first</dd></div>
+      <div><dt><code>project add [folder]</code></dt><dd>Add an app from any folder</dd></div>
+      <div><dt><code>project select &lt;name&gt;</code></dt><dd>Choose the active project</dd></div>
+      <div><dt><code>doctor</code></dt><dd>Check Flutter, the Android SDK, ADB and connected devices</dd></div>
+      <div><dt><code>restart-adb</code></dt><dd>Recover when ADB stops finding phones on the network</dd></div>
+    </dl>
+  </section>
+
+  <section class="split" aria-labelledby="status">
+    <div>
+      <h2 id="status">What works today</h2>
+      <p>FlutterLink is in early development. Pairing and connecting are tested on Windows 11 with a Samsung phone on Android 17. Automated tests run on Windows and Linux for every change.</p>
+      <p>If it fails with your phone, <a href="https://github.com/debudebuye/flutterlink/issues">open an issue</a>. That helps most right now.</p>
+    </div>
+    <div>
+      <h3>Not built yet</h3>
+      <ul>
+        <li>Run and stop apps on a phone</li>
+        <li>Hot reload and hot restart</li>
+        <li>Live Android logs</li>
+        <li>Desktop app</li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="install">
+    <h2 id="install">Install</h2>
+    <p>There is no ready-made download yet, so for now you build it with <a href="https://rustup.rs">Rust</a> 1.88 or newer. Using it needs ADB, which comes with Android Studio.</p>
+    <pre class="sample" tabindex="0" aria-label="Install commands">git clone https://github.com/debudebuye/flutterlink
+cd flutterlink
+cargo install --locked --path apps/cli
+flutterlink doctor</pre>
+    <p>On Windows with Rust's GNU toolchain, read the <a href="https://github.com/debudebuye/flutterlink#build">build notes</a> first.</p>
+  </section>
+</main>
+
+<footer>
+  <p>No account, no cloud, no telemetry. This site does not track you either.</p>
+  <p><a href="https://github.com/debudebuye/flutterlink/blob/main/LICENSE">MIT license</a>. An independent project, not affiliated with or endorsed by Google. Flutter and Android are trademarks of Google LLC.</p>
+</footer>
+</body>
+</html>

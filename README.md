@@ -10,6 +10,8 @@
 A free, local-first tool for Flutter development with Android devices. No
 account, no cloud, no telemetry.
 
+**[Website and live demo](https://debudebuye.github.io/flutterlink/)**
+
 **Early development.** Wireless pairing and connecting work on Windows 11 with a
 Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 
