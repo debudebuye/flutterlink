@@ -204,7 +204,8 @@ mod tests {
             unsafe {
                 let mut state: libc::termios = std::mem::zeroed();
                 assert_eq!(libc::tcgetattr(terminal, &mut state), 0);
-                state.c_lflag
+                // macOS sets PENDIN itself until the next read. It is no setting.
+                state.c_lflag & !libc::PENDIN
             }
         }
 
