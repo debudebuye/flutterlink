@@ -49,6 +49,7 @@
         <a class="button" id="download" href="#install">Download</a>
         <a class="button quiet" href="https://github.com/debudebuye/flutterlink">View on GitHub</a>
       </p>
+      <p class="latest" id="latest"><a href="https://github.com/debudebuye/flutterlink/releases/latest">See the latest version</a></p>
 
       <div class="window" role="region" aria-label="Interactive demo">
         <div class="titlebar"><span>Terminal</span><span class="simulated">Simulated in your browser, with a made-up phone</span></div>
@@ -304,10 +305,12 @@ flutterlink doctor</pre>
         <div><dt>restart</dt><dd>Hot restart the running app with fresh state</dd></div>
         <div><dt>stop</dt><dd>Stop the running app</dd></div>
       </dl>
-      <h3>Repair</h3>
+      <h3>Upkeep</h3>
       <dl>
         <div><dt>doctor</dt><dd>Check Flutter, the Android SDK, ADB and connected devices</dd></div>
         <div><dt>restart-adb</dt><dd>Recover when ADB stops finding phones on the network</dd></div>
+        <div><dt>version</dt><dd>Show the installed version and where it is</dd></div>
+        <div><dt>update <span>[--check]</span></dt><dd>Install the latest version, or only check for one (from 0.4.0)</dd></div>
       </dl>
     </div>
   </section>
@@ -407,15 +410,21 @@ flutterlink doctor</pre>
       <h3>Safety and upkeep</h3>
       <details>
         <summary>What does it send over the internet?</summary>
-        <p>FlutterLink has no account, no telemetry and no server. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
+        <p>FlutterLink has no account, no telemetry and no server. It contacts GitHub only when you run <code>flutterlink update</code>. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
       </details>
       <details>
         <summary>Why does Windows or macOS show a warning?</summary>
         <p>The program is not signed by a registered publisher yet, so neither system recognises it. You can compare your download with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>, or build it from source.</p>
       </details>
       <details>
+        <summary>Which version do I have?</summary>
+        <p>Run <code>flutterlink --version</code>. The latest version is shown at the top of this page and on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>.</p>
+      </details>
+      <details>
         <summary>How do I update or remove it?</summary>
-        <p>To update, replace the program with the one from the latest release. To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
+        <p>From version 0.4.0, run <code>flutterlink update</code>. It downloads the latest version from GitHub, compares its checksum and replaces the program. Your saved phones and projects stay. Use <code>flutterlink update --check</code> to only look for a new version.</p>
+        <p>Older versions have no update command. <a href="#install">Download the latest version</a> and replace the program once.</p>
+        <p>To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
       </details>
     </div>
   </section>

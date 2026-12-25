@@ -70,4 +70,17 @@
     block.replaceWith(holder);
     holder.append(block, button);
   }
+
+  // Without an answer the plain link to the release page stays.
+  fetch("https://api.github.com/repos/debudebuye/flutterlink/releases/latest")
+    .then((answer) => (answer.ok ? answer.json() : Promise.reject()))
+    .then(({ tag_name: tag, published_at: published }) => {
+      if (!/^v\d+\.\d+\.\d+$/.test(tag)) return;
+      const date = new Date(published).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      const link = document.querySelector("#latest a");
+      link.textContent = `Version ${tag.slice(1)}`;
+      link.after(`, released ${date}`);
+      link.before("Latest: ");
+    })
+    .catch(() => {});
 })();

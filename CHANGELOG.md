@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `update` installs the latest version from GitHub; `update --check` only looks for one
+- `version` shows the installed version and where it is
+
 ## 0.3.1 - 2026-12-25
 
 - `pair` says to use `connect` when the phone is already paired

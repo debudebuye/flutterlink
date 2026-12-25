@@ -65,6 +65,7 @@ nav a:hover { color: var(--ink); }
 
 .hero { padding-top: clamp(3rem, 7vw, 5.5rem); }
 .lead { margin-top: 1.5rem; max-width: 40rem; font-size: clamp(1.0625rem, 1.6vw, 1.25rem); line-height: 1.55; color: var(--soft); }
+.latest { margin-top: 1rem; font-size: .9375rem; color: var(--soft); }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 2rem; }
 .button { display: inline-block; padding: .7rem 1.25rem; border: 1px solid var(--button); border-radius: 8px; background: var(--button); color: var(--button-ink); font-weight: 550; font-size: .9375rem; text-decoration: none; }
 .button:hover { opacity: .88; }
