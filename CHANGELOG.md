@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 - 2026-12-25
 
 - `pair` says to use `connect` when the phone is already paired
 - `projects` explains that `*` marks the active project
