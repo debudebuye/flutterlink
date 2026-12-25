@@ -27,3 +27,18 @@ cargo test --workspace
 
 [docs/architecture.md](docs/architecture.md) explains how the parts fit together.
 Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Releasing (maintainers)
+
+1. Set `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and move
+   the "Unreleased" entries in `CHANGELOG.md` under the new version.
+2. Commit and push to `main`, then push a matching tag:
+
+   ```bash
+   git tag v0.1.0
+   git push origin v0.1.0
+   ```
+
+GitHub runs the tests, builds the Windows and Linux files and publishes them. A tag
+with a dash, such as `v0.2.0-beta.1`, becomes a pre-release. To test the build without
+publishing, run the Release workflow by hand from the Actions tab.

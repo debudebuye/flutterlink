@@ -1,0 +1,101 @@
+name: Release
+
+# Pushing a tag such as v0.1.0 publishes a release. Running the workflow by hand
+# builds the same files without publishing anything.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tag must match the version in Cargo.toml
+        if: github.ref_type == 'tag'
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -1)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in Cargo.toml"
+            exit 1
+          fi
+
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: [check-version, test]
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            name: flutterlink-windows-x64
+          # Static, so it runs on any distribution.
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            name: flutterlink-linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      NAME: ${{ matrix.name }}
+      TARGET: ${{ matrix.target }}
+      # No Visual C++ runtime needed on Windows.
+      RUSTFLAGS: -C target-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install stable --profile minimal --target "$TARGET"
+      - run: cargo +stable build --release --locked --target "$TARGET" -p flutterlink-cli
+      - name: Package
+        run: |
+          mkdir -p "dist/$NAME"
+          cp README.md LICENSE CHANGELOG.md "dist/$NAME/"
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then
+            cp "../target/$TARGET/release/flutterlink.exe" "$NAME/"
+            "$NAME/flutterlink.exe" --version
+            7z a "$NAME.zip" "$NAME"
+          else
+            cp "../target/$TARGET/release/flutterlink" "$NAME/"
+            "$NAME/flutterlink" --version
+            tar -czf "$NAME.tar.gz" "$NAME"
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+          options=()
+          case "$TAG" in *-*) options+=(--prerelease) ;; esac
+          gh release create "$TAG" --verify-tag --title "FlutterLink $TAG" --generate-notes "${options[@]}" -- *
