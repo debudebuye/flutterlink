@@ -1,9 +1,10 @@
 use flutterlink_adb::AdbError;
 use flutterlink_config::ConfigError;
 use flutterlink_devices::WirelessError;
+use flutterlink_flutter::{FlutterError, RunError};
 use flutterlink_projects::ProjectError;
 
-use crate::doctor::{FIX_SETTINGS, INSTALL_ADB};
+use crate::doctor::{FIX_SETTINGS, INSTALL_ADB, INSTALL_FLUTTER};
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
@@ -15,6 +16,24 @@ pub enum Error {
     Wireless(#[from] WirelessError),
     #[error(transparent)]
     Project(#[from] ProjectError),
+    #[error(transparent)]
+    Flutter(#[from] FlutterError),
+    #[error(transparent)]
+    Run(#[from] RunError),
+    #[error("no device is connected")]
+    NoDevice,
+    #[error("`{0}` is not connected and ready")]
+    DeviceNotReady(String),
+    #[error("more than one device is connected: {}", .0.join(", "))]
+    SeveralDevices(Vec<String>),
+    #[error("no app is running")]
+    NothingRunning,
+    #[error("more than one app is running: {}", .0.join(", "))]
+    SeveralRunning(Vec<String>),
+    #[error("{0}")]
+    ActionFailed(String),
+    #[error("could not talk to the running app: {0}")]
+    Control(std::io::Error),
     #[error("could not find your user folder")]
     NoHome,
 }
@@ -26,7 +45,23 @@ impl Error {
             Self::Adb(error) | Self::Wireless(WirelessError::Adb(error)) => adb_hint(error),
             Self::Wireless(error) => wireless_hint(error),
             Self::Project(error) => project_hint(error),
-            Self::Config(_) | Self::NoHome => None,
+            Self::Flutter(FlutterError::NotFound) => Some(INSTALL_FLUTTER),
+            Self::Flutter(FlutterError::ConfiguredPathInvalid(_)) => Some(FIX_SETTINGS),
+            Self::Run(RunError::LaunchFailed) => {
+                Some("see the messages above; `flutterlink doctor` checks your tools")
+            }
+            Self::NoDevice => Some("connect a phone with `flutterlink pair`, or plug one in"),
+            Self::DeviceNotReady(_) => Some("run `flutterlink devices` to see serials and states"),
+            Self::SeveralDevices(_) => Some("choose one with `--device <serial>`"),
+            Self::NothingRunning => Some(
+                "start one with `flutterlink run`; apps started elsewhere are not visible here",
+            ),
+            Self::SeveralRunning(_) => Some("add the project name or the device serial"),
+            Self::Config(_)
+            | Self::NoHome
+            | Self::Run(RunError::Process(_))
+            | Self::ActionFailed(_)
+            | Self::Control(_) => None,
         }
     }
 }
@@ -67,6 +102,9 @@ fn project_hint(error: &ProjectError) -> Option<&'static str> {
         ProjectError::Ambiguous { .. } => {
             Some("use the full folder: `flutterlink project select \"<folder>\"`")
         }
+        ProjectError::NoneSelected => Some(
+            "run this inside a project, or choose one with `flutterlink project select <name>`",
+        ),
         ProjectError::NoPubspec(_) => Some("choose the folder that contains pubspec.yaml"),
         ProjectError::NotAnApp { .. } | ProjectError::Io { .. } | ProjectError::Config(_) => None,
     }

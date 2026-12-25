@@ -6,7 +6,8 @@ use serde::Serialize;
 
 pub(crate) const INSTALL_ADB: &str = "install \"Android SDK Platform-Tools\" from Android Studio's SDK Manager, or from https://developer.android.com/tools/releases/platform-tools";
 pub(crate) const FIX_SETTINGS: &str = "correct or remove that path in FlutterLink's settings.json";
-const INSTALL_FLUTTER: &str = "install Flutter from https://docs.flutter.dev/get-started/install";
+pub(crate) const INSTALL_FLUTTER: &str =
+    "install Flutter from https://docs.flutter.dev/get-started/install";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]

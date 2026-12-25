@@ -2,7 +2,8 @@
 
 use anstream::{eprintln, println};
 use flutterlink_core::{
-    Connected, Connection, Device, DeviceState, Error, Paired, Project, ProjectList, Report, Status,
+    Action, Connected, Connection, Controlled, Device, DeviceState, Error, Paired, Project,
+    ProjectList, Report, RunEnd, RunEvent, Status,
 };
 use owo_colors::OwoColorize;
 use serde::Serialize;
@@ -216,5 +217,59 @@ fn table<const N: usize>(
         if let Some(hint) = hint(index) {
             println!("  {} {hint}", "try:".cyan());
         }
+    }
+}
+
+pub const KEYS: &str = "Type r to hot reload, R to hot restart or q to stop, then press Enter.";
+
+/// One event per line, for programs that read a stream.
+pub fn json_line(value: &impl Serialize) {
+    let text = serde_json::to_string(value).expect("output types always serialize");
+    println!("{text}");
+}
+
+pub fn run_event(event: &RunEvent, interactive: bool) {
+    match event {
+        RunEvent::Progress { message } => progress(message),
+        RunEvent::Log { text, error: false } => println!("{text}"),
+        RunEvent::Log { text, error: true } => eprintln!("{}", text.red()),
+        RunEvent::Started => {
+            println!("{}", "The app is running.".green());
+            if interactive {
+                progress(KEYS);
+            }
+        }
+        RunEvent::ActionDone {
+            error: Some(error), ..
+        } => usage_error(error),
+        RunEvent::ActionDone {
+            action,
+            milliseconds,
+            error: None,
+        } => println!("{} in {milliseconds} ms", done(*action).green()),
+    }
+}
+
+pub fn run_end(end: RunEnd) {
+    match end {
+        RunEnd::Stopped => println!("Stopped."),
+        RunEnd::AppEnded => println!("The app closed or the device disconnected."),
+    }
+}
+
+pub fn controlled(controlled: &Controlled) {
+    println!(
+        "{} {} on {}",
+        done(controlled.action).green(),
+        controlled.project,
+        controlled.device
+    );
+}
+
+fn done(action: Action) -> &'static str {
+    match action {
+        Action::Reload => "Reloaded",
+        Action::Restart => "Restarted",
+        Action::Stop => "Stopped",
     }
 }

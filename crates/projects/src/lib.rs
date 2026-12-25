@@ -20,6 +20,8 @@ pub enum ProjectError {
     NotAnApp { path: PathBuf, reason: &'static str },
     #[error("could not read {}: {source}", path.display())]
     Io { path: PathBuf, source: io::Error },
+    #[error("no project is selected")]
+    NoneSelected,
     #[error("no known project matches `{0}`")]
     Unknown(String),
     #[error("more than one project is called `{name}`:\n{}", list_paths(paths))]
@@ -118,10 +120,7 @@ pub fn list(store: &Store, root: &Path, rescan: bool) -> Result<ProjectList, Pro
 
 /// Validates and remembers one project folder.
 pub fn add(store: &Store, path: &Path) -> Result<Project, ProjectError> {
-    let path = std::path::absolute(path).map_err(|source| ProjectError::Io {
-        path: path.to_path_buf(),
-        source,
-    })?;
+    let path = absolute(path)?;
     let project = inspect(&path)?;
     let mut saved = store.load_projects()?;
     insert(&mut saved, path);
@@ -129,27 +128,50 @@ pub fn add(store: &Store, path: &Path) -> Result<Project, ProjectError> {
     Ok(project)
 }
 
+/// Finds the project to run: `wanted` by name or folder, else the app in the current
+/// folder, else the active project.
+pub fn resolve(store: &Store, wanted: Option<&str>) -> Result<Project, ProjectError> {
+    if let Some(wanted) = wanted {
+        return find(&known(&store.load_projects()?), wanted);
+    }
+    let current = std::env::current_dir().ok();
+    if let Some(project) = current.and_then(|dir| inspect(&dir).ok()) {
+        return Ok(project);
+    }
+    known(&store.load_projects()?)
+        .into_iter()
+        .find(|project| project.active)
+        .ok_or(ProjectError::NoneSelected)
+}
+
+fn find(known: &[Project], wanted: &str) -> Result<Project, ProjectError> {
+    let matches: Vec<&Project> = known
+        .iter()
+        .filter(|p| p.name.eq_ignore_ascii_case(wanted))
+        .collect();
+    match matches[..] {
+        [project] => Ok(project.clone()),
+        [] if Path::new(wanted).is_dir() => inspect(&absolute(Path::new(wanted))?),
+        [] => Err(ProjectError::Unknown(wanted.to_owned())),
+        _ => Err(ProjectError::Ambiguous {
+            name: wanted.to_owned(),
+            paths: matches.into_iter().map(|p| p.path.clone()).collect(),
+        }),
+    }
+}
+
+fn absolute(path: &Path) -> Result<PathBuf, ProjectError> {
+    std::path::absolute(path).map_err(|source| ProjectError::Io {
+        path: path.to_path_buf(),
+        source,
+    })
+}
+
 /// Makes a project active. `wanted` is a known project's name or a folder.
 pub fn select(store: &Store, wanted: &str) -> Result<Project, ProjectError> {
     let mut saved = store.load_projects()?;
-    let mut matches: Vec<Project> = known(&saved)
-        .into_iter()
-        .filter(|p| p.name.eq_ignore_ascii_case(wanted))
-        .collect();
-    let mut project = if matches.len() > 1 {
-        return Err(ProjectError::Ambiguous {
-            name: wanted.to_owned(),
-            paths: matches.into_iter().map(|p| p.path).collect(),
-        });
-    } else if let Some(project) = matches.pop() {
-        project
-    } else if Path::new(wanted).is_dir() {
-        let project = add(store, Path::new(wanted))?;
-        saved = store.load_projects()?;
-        project
-    } else {
-        return Err(ProjectError::Unknown(wanted.to_owned()));
-    };
+    let mut project = find(&known(&saved), wanted)?;
+    insert(&mut saved, project.path.clone());
     saved.active = Some(project.path.clone());
     store.save_projects(&saved)?;
     project.active = true;

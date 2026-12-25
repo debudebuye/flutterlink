@@ -1,11 +1,12 @@
 mod output;
 mod prompt;
+mod run;
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use flutterlink_core::{Endpoint, Error, FlutterLink, PairingCode};
+use flutterlink_core::{Action, Endpoint, Error, FlutterLink, PairingCode};
 
 /// Android devices and Flutter projects from one command line.
 #[derive(Parser)]
@@ -61,6 +62,32 @@ enum Command {
     /// Add or select a Flutter project
     #[command(subcommand)]
     Project(ProjectCommand),
+    /// Run a Flutter app on a connected device
+    ///
+    /// Uses the project in the current folder, or the active project.
+    Run {
+        /// Project name or folder
+        #[arg(short, long)]
+        project: Option<String>,
+        /// Device serial; optional when only one is connected
+        #[arg(short, long)]
+        device: Option<String>,
+    },
+    /// Hot reload the running app, keeping its state
+    Reload {
+        /// Project name or device serial; needed only when several apps run
+        app: Option<String>,
+    },
+    /// Hot restart the running app with fresh state
+    Restart {
+        /// Project name or device serial; needed only when several apps run
+        app: Option<String>,
+    },
+    /// Stop the running app
+    Stop {
+        /// Project name or device serial; needed only when several apps run
+        app: Option<String>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -80,7 +107,7 @@ enum ProjectCommand {
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
-    match run(cli).await {
+    match execute(cli).await {
         Ok(code) => code,
         Err(error) => {
             output::error(&error);
@@ -89,7 +116,18 @@ async fn main() -> ExitCode {
     }
 }
 
-async fn run(cli: Cli) -> Result<ExitCode, Error> {
+async fn control(
+    link: &FlutterLink,
+    action: Action,
+    app: Option<String>,
+    json: bool,
+) -> Result<(), Error> {
+    let done = link.control(action, app.as_deref()).await?;
+    output::show(json, &done, output::controlled);
+    Ok(())
+}
+
+async fn execute(cli: Cli) -> Result<ExitCode, Error> {
     let link = FlutterLink::open()?;
     let json = cli.json;
     match cli.command {
@@ -141,6 +179,12 @@ async fn run(cli: Cli) -> Result<ExitCode, Error> {
             output::progress("Reading projects...");
             output::show(json, &link.projects(scan).await?, output::projects);
         }
+        Command::Run { project, device } => {
+            run::run(&link, project.as_deref(), device.as_deref(), json).await?;
+        }
+        Command::Reload { app } => control(&link, Action::Reload, app, json).await?,
+        Command::Restart { app } => control(&link, Action::Restart, app, json).await?,
+        Command::Stop { app } => control(&link, Action::Stop, app, json).await?,
         Command::Project(ProjectCommand::Add { folder }) => {
             output::show(json, &link.add_project(&folder)?, |p| {
                 output::project("Added", p)

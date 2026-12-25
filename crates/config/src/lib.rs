@@ -83,6 +83,11 @@ impl Store {
         save(&self.dir.join("projects.json"), projects)
     }
 
+    /// Where running apps announce themselves to other FlutterLink processes.
+    pub fn sessions_dir(&self) -> PathBuf {
+        self.dir.join("sessions")
+    }
+
     fn devices_path(&self) -> PathBuf {
         self.dir.join("devices.json")
     }

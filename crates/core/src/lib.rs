@@ -2,6 +2,7 @@
 
 mod doctor;
 mod error;
+mod run;
 
 pub use doctor::{Check, Report, Status};
 pub use error::Error;
@@ -10,8 +11,12 @@ pub use flutterlink_adb::{
 };
 pub use flutterlink_config::{ConfigError, SavedDevice, Settings, Store};
 pub use flutterlink_devices::{Connected, Connection, Device, Paired, WirelessError};
-pub use flutterlink_flutter::{FlutterError, FlutterSdk};
+pub use flutterlink_flutter::{
+    Action, FlutterError, FlutterSdk, Request, RunEnd, RunError, RunEvent,
+};
 pub use flutterlink_projects::{Project, ProjectError, ProjectList};
+
+pub use run::{Controlled, RunTarget, run_channel};
 
 use std::path::Path;
 

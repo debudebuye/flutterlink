@@ -90,3 +90,14 @@ fn pair_does_not_wait_for_a_code_without_a_terminal() {
     assert_eq!(out.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&out.stderr).contains("--code"));
 }
+
+#[test]
+fn controlling_nothing_says_how_to_start() {
+    let config = tempfile::tempdir().unwrap();
+    for command in ["reload", "restart", "stop"] {
+        let out = flutterlink(config.path(), &[command]);
+        assert_eq!(out.status.code(), Some(1), "{command}");
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(stderr.contains("flutterlink run"), "{stderr}");
+    }
+}
