@@ -29,6 +29,6 @@ jobs:
       - name: Find the Android SDK on macOS
         if: runner.os == 'macOS'
         run: |
-          unset ANDROID_HOME ANDROID_SDK_ROOT
-          cargo run --locked -p flutterlink-cli -- doctor | tee doctor.txt || true
+          cargo build --locked -p flutterlink-cli
+          env -i HOME="$HOME" PATH=/usr/bin:/bin target/debug/flutterlink doctor | tee doctor.txt || true
           grep 'ADB .*standard location' doctor.txt

@@ -1,3 +1,5 @@
+#[cfg(windows)]
+mod double_click;
 mod output;
 mod prompt;
 mod run;
@@ -111,6 +113,11 @@ enum ProjectCommand {
 
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
+    #[cfg(windows)]
+    if std::env::args_os().len() < 2 && double_click::detected() {
+        double_click::explain();
+        return ExitCode::SUCCESS;
+    }
     let cli = Cli::parse();
     match execute(cli).await {
         Ok(code) => code,
