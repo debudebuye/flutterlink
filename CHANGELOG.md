@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 - 2026-12-25
 
 - `update` installs the latest version from GitHub; `update --check` only looks for one
 - `version` shows the installed version and where it is
