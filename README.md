@@ -13,8 +13,7 @@ terminal. Free and local-first: no account, no cloud, no telemetry.
 **[Website and live demo](https://debudebuye.github.io/flutterlink/)**
 
 **Early development.** Wireless pairing, connecting and running apps work on Windows 11 with a
-Samsung phone on Android 17. Other phones, USB, Linux and macOS
-still need testing.
+real Android phone. Other phones, USB, Linux and macOS still need testing.
 
 | Command | What it does |
 |---|---|
