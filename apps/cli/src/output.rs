@@ -165,7 +165,7 @@ pub fn projects(list: &ProjectList) {
             &rows,
             |_| None,
         );
-        progress("Choose one with `flutterlink project <number or name>`.");
+        progress("* is the active project. Change it with `flutterlink project <number or name>`.");
     }
     if !list.complete {
         println!(

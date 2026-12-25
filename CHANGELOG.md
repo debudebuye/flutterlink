@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `pair` says to use `connect` when the phone is already paired
+- `projects` explains that `*` marks the active project
+
 ## 0.3.0 - 2026-12-25
 
 - Double-clicking `flutterlink.exe` explains how to use it instead of closing at once

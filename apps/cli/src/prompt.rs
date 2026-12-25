@@ -8,6 +8,8 @@ pub fn pairing_code(address: &Endpoint) -> Result<PairingCode, String> {
     if !stdin.is_terminal() {
         return Err("no pairing code given; pass it with --code".into());
     }
+    eprintln!("Already paired with this phone? Press Ctrl+C and run `flutterlink connect`.");
+    eprintln!("It needs no code.\n");
     eprint!("Pairing code shown on {address}: ");
     let _ = std::io::stderr().flush();
     let mut line = String::new();

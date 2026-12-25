@@ -31,6 +31,8 @@ enum Command {
     ///
     /// On the phone, open Developer options > Wireless debugging > Pair device
     /// with pairing code, and keep that screen open.
+    ///
+    /// Pairing is needed once. If the phone is already paired, use `connect`.
     Pair {
         /// Address on the pairing screen; found automatically when omitted
         #[arg(value_name = "IP:PORT")]
