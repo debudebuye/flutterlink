@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-25
 
 - `run`: run a Flutter app on a connected device, with hot reload and hot restart from
   the keyboard

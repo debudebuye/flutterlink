@@ -1,7 +1,3 @@
-| `flutterlink run [--project P] [--device D]` * | Runs an app; type `r` to reload, `R` to restart or `q` to stop, then Enter |
-| `flutterlink reload`, `restart`, `stop` * | Controls the running app from another terminal |
-
-\* Not in v0.1.0. Build from source to use it before the next release.
 <p align="center">
   <img src="docs/assets/banner.png" alt="FlutterLink: Android wireless debugging, without the ADB commands" width="100%">
 </p>
@@ -30,6 +26,8 @@ Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 | `flutterlink projects [--scan]` | Finds and lists your Flutter apps, most recently edited first |
 | `flutterlink project add [folder]` | Adds an app from any folder |
 | `flutterlink project select <name or folder>` | Chooses the active project |
+| `flutterlink run [--project P] [--device D]` | Runs an app; type `r` to reload, `R` to restart or `q` to stop, then press Enter |
+| `flutterlink reload`, `restart`, `stop` | Controls the running app from another terminal |
 
 All commands accept `--json`. Errors go to stderr and exit with a non-zero code.
 `doctor` exits with 1 when a required tool is missing.
