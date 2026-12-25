@@ -145,12 +145,14 @@ pub fn projects(list: &ProjectList) {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |time| time.as_secs());
-        let rows: Vec<[String; 4]> = list
+        let rows: Vec<[String; 5]> = list
             .projects
             .iter()
-            .map(|p| {
+            .enumerate()
+            .map(|(index, p)| {
                 [
-                    format!("{} {}", if p.active { "*" } else { " " }, p.name),
+                    format!("{} {:>2}", if p.active { "*" } else { " " }, index + 1),
+                    p.name.clone(),
                     p.version.clone().unwrap_or_else(|| "-".into()),
                     p.modified
                         .map_or_else(|| "-".into(), |t| age(now.saturating_sub(t))),
@@ -158,9 +160,12 @@ pub fn projects(list: &ProjectList) {
                 ]
             })
             .collect();
-        table(["  PROJECT", "VERSION", "EDITED", "FOLDER"], &rows, |_| {
-            None
-        });
+        table(
+            ["   #", "PROJECT", "VERSION", "EDITED", "FOLDER"],
+            &rows,
+            |_| None,
+        );
+        progress("Choose one with `flutterlink project <number or name>`.");
     }
     if !list.complete {
         println!(

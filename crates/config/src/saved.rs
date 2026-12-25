@@ -37,6 +37,8 @@ pub struct SavedProjects {
     pub paths: Vec<PathBuf>,
     /// Whether a scan has completed, so an empty list is not scanned every time.
     pub scanned: bool,
+    /// The order in which projects were last listed, so a number keeps its meaning.
+    pub listed: Vec<PathBuf>,
 }
 
 /// Puts `device` first, replacing any earlier entry for it.

@@ -62,7 +62,7 @@ enum Command {
     /// Add or select a Flutter project
     #[command(args_conflicts_with_subcommands = true, arg_required_else_help = true)]
     Project {
-        /// Project name or folder to make active, the same as `project select`
+        /// Number, name or folder to make active, the same as `project select`
         project: Option<String>,
         #[command(subcommand)]
         command: Option<ProjectCommand>,
@@ -71,7 +71,7 @@ enum Command {
     ///
     /// Uses the project in the current folder, or the active project.
     Run {
-        /// Project name or folder
+        /// Number from `flutterlink projects`, name or folder
         #[arg(short, long)]
         project: Option<String>,
         /// Device serial; optional when only one is connected
@@ -104,7 +104,7 @@ enum ProjectCommand {
     },
     /// Choose the active project
     Select {
-        /// Project name or folder
+        /// Number from `flutterlink projects`, name or folder
         project: String,
     },
 }

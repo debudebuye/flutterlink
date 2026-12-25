@@ -96,15 +96,15 @@ fn wireless_hint(error: &WirelessError) -> Option<&'static str> {
 
 fn project_hint(error: &ProjectError) -> Option<&'static str> {
     match error {
-        ProjectError::Unknown(_) => Some(
+        ProjectError::Unknown { similar, .. } if similar.is_empty() => Some(
             "run `flutterlink projects` to see names, or `flutterlink projects --scan` to search again",
         ),
-        ProjectError::Ambiguous { .. } => {
-            Some("use the full folder: `flutterlink project select \"<folder>\"`")
+        ProjectError::Unknown { .. } | ProjectError::Ambiguous { .. } => {
+            Some("use its number from `flutterlink projects`, or its full folder in quotes")
         }
-        ProjectError::NoneSelected => Some(
-            "run this inside a project, or choose one with `flutterlink project select <name>`",
-        ),
+        ProjectError::NoneSelected => {
+            Some("run this inside a project, or choose one with `flutterlink project <name>`")
+        }
         ProjectError::NoPubspec(_) => Some("choose the folder that contains pubspec.yaml"),
         ProjectError::NotAnApp { .. } | ProjectError::Io { .. } | ProjectError::Config(_) => None,
     }
