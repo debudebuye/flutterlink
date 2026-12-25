@@ -11,9 +11,18 @@ publish.workspace = true
 [dependencies]
 flutterlink-config.workspace = true
 flutterlink-process.workspace = true
+getrandom.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true
+tokio.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+
+# Test helper only.
+[[bin]]
+name = "fake_flutter"
+path = "tests/support/fake_flutter.rs"
+test = false
+doc = false

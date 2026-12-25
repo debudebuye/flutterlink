@@ -1,4 +1,11 @@
-//! Locates the Flutter SDK and reads its version.
+//! Locates the Flutter SDK, and runs and controls apps.
+
+pub mod control;
+mod machine;
+mod run;
+
+pub use machine::Action;
+pub use run::{ActionResult, Request, RunEnd, RunError, RunEvent, RunSession};
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -59,6 +66,11 @@ impl FlutterSdk {
             .find(|(root, _)| is_sdk(root))
             .map(|(root, source)| Self::read(root, source))
             .ok_or(FlutterError::NotFound)
+    }
+
+    /// The `flutter` launcher.
+    pub fn program(&self) -> PathBuf {
+        self.root.join("bin").join(FLUTTER)
     }
 
     fn read(root: PathBuf, source: ToolSource) -> Self {

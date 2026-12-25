@@ -1,0 +1,42 @@
+//! Stands in for `flutter run --machine` in tests. Never shipped.
+//!
+//! The device name chooses the behaviour: `ok`, `fails`, `slow` (never finishes
+//! building) or `stubborn` (ignores every request to stop).
+
+use std::io::stdin;
+use std::thread::sleep;
+use std::time::Duration;
+
+fn main() {
+    let device = std::env::args().next_back().unwrap();
+    println!("Some plain text");
+    println!(r#"[{{"event":"app.start","params":{{"appId":"app-1"}}}}]"#);
+    println!(r#"[{{"event":"app.progress","params":{{"id":"1","message":"Building..."}}}}]"#);
+    match device.as_str() {
+        "fails" => {
+            eprintln!("Gradle task failed");
+            std::process::exit(1);
+        }
+        "slow" => {
+            // Like Flutter, end when the input closes.
+            stdin().lines().for_each(drop);
+            return;
+        }
+        _ => println!(r#"[{{"event":"app.started","params":{{"appId":"app-1"}}}}]"#),
+    }
+    for line in stdin().lines().map_while(Result::ok) {
+        let id = line.split("\"id\":").nth(1).unwrap();
+        let id: String = id.chars().take_while(char::is_ascii_digit).collect();
+        if line.contains("app.stop") {
+            if device != "stubborn" {
+                println!(r#"[{{"id":{id},"result":true}}]"#);
+                return;
+            }
+        } else if line.contains("\"fullRestart\":true") {
+            println!(r#"[{{"id":{id},"result":{{"code":0,"message":"ok"}}}}]"#);
+        } else {
+            println!(r#"[{{"id":{id},"result":{{"code":1,"message":"Syntax error"}}}}]"#);
+        }
+    }
+    sleep(Duration::from_secs(60));
+}
