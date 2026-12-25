@@ -7,8 +7,8 @@
 
 # FlutterLink
 
-A free, local-first tool for Flutter development with Android devices. No
-account, no cloud, no telemetry.
+Run any Flutter project on your Android phone over Wi-Fi, from any folder in your
+terminal. Free and local-first: no account, no cloud, no telemetry.
 
 **[Website and live demo](https://debudebuye.github.io/flutterlink/)**
 
