@@ -15,7 +15,17 @@ pub struct SavedDevice {
 
 impl SavedDevice {
     fn is_same_device(&self, other: &Self) -> bool {
-        self.address == other.address || (self.id.is_some() && self.id == other.id)
+        if let (Some(id), Some(other_id)) = (&self.id, &other.id) {
+            return id == other_id || self.address == other.address;
+        }
+        // One of them was given by address only, and the port changes often.
+        self.address == other.address || (self.host() == other.host() && self.model == other.model)
+    }
+
+    fn host(&self) -> &str {
+        self.address
+            .rsplit_once(':')
+            .map_or(&self.address, |(host, _)| host)
     }
 }
 
@@ -66,5 +76,27 @@ mod tests {
         remember(&mut devices, saved(None, "10.0.0.1:1"));
         assert_eq!(devices.len(), 2);
         assert_eq!(devices[0].id.as_deref(), Some("a"), "known id is kept");
+    }
+
+    #[test]
+    fn phones_saved_by_address_are_not_repeated_for_every_port() {
+        let saved = |id: Option<&str>, address: &str, model: &str| SavedDevice {
+            id: id.map(Into::into),
+            address: address.into(),
+            model: Some(model.into()),
+        };
+        let mut devices = vec![
+            saved(None, "10.0.0.1:1", "A"),
+            saved(None, "10.0.0.1:2", "A"),
+            saved(None, "10.0.0.1:3", "B"),
+        ];
+        remember(&mut devices, saved(Some("a"), "10.0.0.1:4", "A"));
+        assert_eq!(
+            devices,
+            [
+                saved(Some("a"), "10.0.0.1:4", "A"),
+                saved(None, "10.0.0.1:3", "B")
+            ]
+        );
     }
 }

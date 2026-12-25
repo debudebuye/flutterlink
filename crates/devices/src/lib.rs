@@ -1,7 +1,9 @@
 //! The device model shared by every front end.
 
+mod lan;
 mod wireless;
 
+pub use lan::Lan;
 pub use wireless::{
     Connected, Paired, WirelessError, connect, disconnect, find_pairing_endpoint, pair,
 };

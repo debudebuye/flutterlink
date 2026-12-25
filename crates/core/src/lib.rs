@@ -21,6 +21,7 @@ pub use run::{Controlled, RunTarget, run_channel};
 use std::path::Path;
 
 use flutterlink_adb::Adb;
+use flutterlink_devices::Lan;
 use flutterlink_process::system_env;
 
 pub struct FlutterLink {
@@ -47,17 +48,23 @@ impl FlutterLink {
 
     /// Finds the one device on the network whose pairing screen is open.
     pub async fn find_pairing_endpoint(&self) -> Result<Endpoint, Error> {
-        Ok(flutterlink_devices::find_pairing_endpoint(&self.adb()?).await?)
+        Ok(
+            flutterlink_devices::find_pairing_endpoint(&self.adb()?, &Lan::new(), &self.store)
+                .await?,
+        )
     }
 
     /// Pairs with a device, then connects to it and remembers it.
     pub async fn pair(&self, endpoint: &Endpoint, code: &PairingCode) -> Result<Paired, Error> {
-        Ok(flutterlink_devices::pair(&self.adb()?, &self.store, endpoint, code).await?)
+        Ok(
+            flutterlink_devices::pair(&self.adb()?, &Lan::new(), &self.store, endpoint, code)
+                .await?,
+        )
     }
 
     /// Connects to an address, or to the last used device when none is given.
     pub async fn connect(&self, endpoint: Option<&Endpoint>) -> Result<Connected, Error> {
-        Ok(flutterlink_devices::connect(&self.adb()?, &self.store, endpoint).await?)
+        Ok(flutterlink_devices::connect(&self.adb()?, &Lan::new(), &self.store, endpoint).await?)
     }
 
     /// Disconnects a wireless device and returns its serial.

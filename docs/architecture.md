@@ -58,7 +58,8 @@ locations. `doctor` reports which rule matched.
 | Risk | Mitigation |
 |---|---|
 | `flutter` is a batch file on Windows, so killing it can leave Dart processes running | Put the tree in a Windows Job Object; use a process group on Linux |
-| The wireless connection port changes and differs from the pairing port | Treat saved endpoints as hints; look up the current port through `adb mdns services` first |
+| The wireless connection port changes and differs from the pairing port | Treat saved endpoints as hints; ask the phone itself for the current port over mDNS, and use `adb mdns services` as well |
+| Phones ignore multicast to save power, so ADB does not see them | Also send the mDNS question straight to the last address of each saved phone |
 | mDNS is blocked by some networks and firewalls | Always accept a manual `host:port` |
 | `adb connect` can report failure in text while exiting with 0 | Classify by output as well as exit code; cover with captured samples |
 | ADB output varies by version | Keep parsers pure and tolerant; test them with recorded output |

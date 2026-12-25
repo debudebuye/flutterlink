@@ -1,9 +1,10 @@
 use std::fs;
+use std::net::UdpSocket;
 use std::path::Path;
 
 use flutterlink_adb::{Adb, AdbError, PairingCode};
 use flutterlink_config::Store;
-use flutterlink_devices::{WirelessError, connect, disconnect, find_pairing_endpoint, pair};
+use flutterlink_devices::{Lan, WirelessError, connect, disconnect, find_pairing_endpoint, pair};
 use tempfile::TempDir;
 
 const CONNECT: &str = "adb-PHONE-x1\t_adb-tls-connect._tcp\t10.0.0.2:4001\n";
@@ -13,6 +14,9 @@ struct Phone {
     dir: TempDir,
     adb: Adb,
     store: Store,
+    lan: Lan,
+    /// Where the simulated phone receives questions. Nobody answers by default.
+    radio: UdpSocket,
 }
 
 impl Phone {
@@ -22,7 +26,10 @@ impl Phone {
             .path()
             .join(format!("adb{}", std::env::consts::EXE_SUFFIX));
         install(Path::new(env!("CARGO_BIN_EXE_fake_adb")), &exe);
+        let radio = UdpSocket::bind("127.0.0.1:0").unwrap();
         let phone = Self {
+            lan: Lan::only(radio.local_addr().unwrap()),
+            radio,
             adb: Adb::new(exe),
             store: Store::at(dir.path().join("config")),
             dir,
@@ -34,6 +41,34 @@ impl Phone {
 
     fn set(&self, name: &str, text: &str) {
         fs::write(self.dir.path().join(name), text).unwrap();
+    }
+
+    /// Answers questions about `_adb-tls-connect` like a real phone does.
+    fn answer(&self, id: &str, ip: [u8; 4], port: u16) {
+        let radio = self.radio.try_clone().unwrap();
+        let mut m = vec![0, 0, 0x84, 0, 0, 0, 0, 1, 0, 0, 0, 2];
+        m.extend(b"\x10_adb-tls-connect\x04_tcp\x05local\0");
+        m.extend([0, 12, 0, 1, 0, 0, 0, 120, 0, id.len() as u8 + 3]);
+        let instance = m.len() as u8;
+        m.push(id.len() as u8);
+        m.extend(id.bytes());
+        m.extend([0xc0, 12]);
+        m.extend([
+            0xc0, instance, 0, 33, 0x80, 1, 0, 0, 0, 120, 0, 8, 0, 0, 0, 0,
+        ]);
+        m.extend(port.to_be_bytes());
+        m.extend([0xc0, instance]);
+        m.extend([0xc0, instance, 0, 1, 0x80, 1, 0, 0, 0, 120, 0, 4]);
+        m.extend(ip);
+        std::thread::spawn(move || {
+            let mut question = [0; 512];
+            loop {
+                // Windows reports here that an earlier asker has gone away.
+                if let Ok((_, from)) = radio.recv_from(&mut question) {
+                    let _ = radio.send_to(&m, from);
+                }
+            }
+        });
     }
 
     fn log(&self) -> String {
@@ -60,12 +95,20 @@ fn code(text: &str) -> PairingCode {
 #[tokio::test]
 async fn pairs_connects_and_remembers_without_storing_the_code() {
     let phone = Phone::new(&format!("{PAIRING}{CONNECT}"), "10.0.0.2:4001");
-    let endpoint = find_pairing_endpoint(&phone.adb).await.unwrap();
-    assert_eq!(endpoint.to_string(), "10.0.0.2:3001");
-
-    let paired = pair(&phone.adb, &phone.store, &endpoint, &code("123456"))
+    let endpoint = find_pairing_endpoint(&phone.adb, &phone.lan, &phone.store)
         .await
         .unwrap();
+    assert_eq!(endpoint.to_string(), "10.0.0.2:3001");
+
+    let paired = pair(
+        &phone.adb,
+        &phone.lan,
+        &phone.store,
+        &endpoint,
+        &code("123456"),
+    )
+    .await
+    .unwrap();
     let device = paired.device.unwrap();
     assert_eq!(device.serial, "10.0.0.2:4001");
     assert_eq!(device.android_version.as_deref(), Some("14"));
@@ -82,9 +125,15 @@ async fn does_not_connect_twice_when_adb_connects_by_itself() {
     let phone = Phone::new(&format!("{PAIRING}{CONNECT}"), "10.0.0.2:4001");
     phone.set("auto_connect", "adb-PHONE-x1._adb-tls-connect._tcp");
     let endpoint = "10.0.0.2:3001".parse().unwrap();
-    let paired = pair(&phone.adb, &phone.store, &endpoint, &code("123456"))
-        .await
-        .unwrap();
+    let paired = pair(
+        &phone.adb,
+        &phone.lan,
+        &phone.store,
+        &endpoint,
+        &code("123456"),
+    )
+    .await
+    .unwrap();
 
     assert!(paired.device.is_some());
     assert!(!phone.log().lines().any(|l| l.starts_with("connect ")));
@@ -96,7 +145,14 @@ async fn does_not_connect_twice_when_adb_connects_by_itself() {
 async fn wrong_code_is_reported_and_nothing_is_saved() {
     let phone = Phone::new(PAIRING, "");
     let endpoint = "10.0.0.2:3001".parse().unwrap();
-    let result = pair(&phone.adb, &phone.store, &endpoint, &code("000000")).await;
+    let result = pair(
+        &phone.adb,
+        &phone.lan,
+        &phone.store,
+        &endpoint,
+        &code("000000"),
+    )
+    .await;
     assert!(matches!(
         result,
         Err(WirelessError::Adb(AdbError::PairingFailed(_)))
@@ -107,9 +163,11 @@ async fn wrong_code_is_reported_and_nothing_is_saved() {
 #[tokio::test]
 async fn reconnects_a_known_phone_after_its_port_changed() {
     let phone = Phone::new(CONNECT, "10.0.0.2:4001");
-    connect(&phone.adb, &phone.store, None).await.unwrap();
+    connect(&phone.adb, &phone.lan, &phone.store, None)
+        .await
+        .unwrap();
     assert!(
-        connect(&phone.adb, &phone.store, None)
+        connect(&phone.adb, &phone.lan, &phone.store, None)
             .await
             .unwrap()
             .already_connected
@@ -123,7 +181,9 @@ async fn reconnects_a_known_phone_after_its_port_changed() {
          adb-PHONE-x1\t_adb-tls-connect._tcp\t10.0.0.2:5002\n",
     );
     phone.set("reachable", "10.0.0.2:5002");
-    let connected = connect(&phone.adb, &phone.store, None).await.unwrap();
+    let connected = connect(&phone.adb, &phone.lan, &phone.store, None)
+        .await
+        .unwrap();
     assert_eq!(connected.device.serial, "10.0.0.2:5002");
     assert!(!phone.log().contains("10.0.0.9"));
     let saved = phone.store.load_devices().unwrap();
@@ -136,7 +196,7 @@ async fn several_unknown_phones_are_not_guessed_between() {
     let services = format!("{CONNECT}adb-OTHER-z9\t_adb-tls-connect._tcp\t10.0.0.9:9999\n");
     let phone = Phone::new(&services, "10.0.0.2:4001");
     assert!(matches!(
-        connect(&phone.adb, &phone.store, None).await,
+        connect(&phone.adb, &phone.lan, &phone.store, None).await,
         Err(WirelessError::Ambiguous(found)) if found.len() == 2
     ));
     assert!(!phone.log().contains("connect 10."));
@@ -147,7 +207,7 @@ async fn failed_connection_is_an_error_even_when_adb_exits_with_zero() {
     let phone = Phone::new("", "");
     let endpoint = "10.0.0.2:4001".parse().unwrap();
     assert!(matches!(
-        connect(&phone.adb, &phone.store, Some(&endpoint)).await,
+        connect(&phone.adb, &phone.lan, &phone.store, Some(&endpoint)).await,
         Err(WirelessError::Adb(AdbError::ConnectFailed { .. }))
     ));
     assert!(matches!(
@@ -160,7 +220,7 @@ async fn failed_connection_is_an_error_even_when_adb_exits_with_zero() {
 async fn phone_saved_by_address_is_recognised_under_its_network_name() {
     let phone = Phone::new("", "10.0.0.2:4001");
     let endpoint = "10.0.0.2:4001".parse().unwrap();
-    connect(&phone.adb, &phone.store, Some(&endpoint))
+    connect(&phone.adb, &phone.lan, &phone.store, Some(&endpoint))
         .await
         .unwrap();
     assert_eq!(phone.store.load_devices().unwrap()[0].id, None);
@@ -169,7 +229,9 @@ async fn phone_saved_by_address_is_recognised_under_its_network_name() {
     // has connected to it by itself.
     phone.set("services", &CONNECT.repeat(3));
     phone.set("connected", "adb-PHONE-x1._adb-tls-connect._tcp");
-    let connected = connect(&phone.adb, &phone.store, None).await.unwrap();
+    let connected = connect(&phone.adb, &phone.lan, &phone.store, None)
+        .await
+        .unwrap();
     assert!(connected.already_connected);
     assert_eq!(phone.log().matches("\nconnect ").count(), 1);
     let saved = phone.store.load_devices().unwrap();
@@ -180,5 +242,38 @@ async fn phone_saved_by_address_is_recognised_under_its_network_name() {
 #[tokio::test]
 async fn one_phone_announced_on_several_adapters_is_not_ambiguous() {
     let phone = Phone::new(&CONNECT.repeat(3), "10.0.0.2:4001");
-    connect(&phone.adb, &phone.store, None).await.unwrap();
+    connect(&phone.adb, &phone.lan, &phone.store, None)
+        .await
+        .unwrap();
+}
+
+#[tokio::test]
+async fn finds_a_phone_that_adb_does_not_see() {
+    let phone = Phone::new("", "10.0.0.2:4001");
+    // Saved by address only, as after `connect <address>`.
+    let endpoint = "10.0.0.2:4001".parse().unwrap();
+    connect(&phone.adb, &phone.lan, &phone.store, Some(&endpoint))
+        .await
+        .unwrap();
+    disconnect(&phone.adb, None).await.unwrap();
+
+    phone.set("reachable", "10.0.0.2:5002");
+    phone.answer("adb-PHONE-x1", [10, 0, 0, 2], 5002);
+    let connected = connect(&phone.adb, &phone.lan, &phone.store, None)
+        .await
+        .unwrap();
+    assert_eq!(connected.device.serial, "10.0.0.2:5002");
+    let saved = phone.store.load_devices().unwrap();
+    assert_eq!(saved.len(), 1);
+    assert_eq!(saved[0].id.as_deref(), Some("adb-PHONE-x1"));
+}
+
+#[tokio::test]
+async fn the_phones_own_answer_beats_an_old_port_remembered_by_adb() {
+    let phone = Phone::new(CONNECT, "10.0.0.2:5002");
+    phone.answer("adb-PHONE-x1", [10, 0, 0, 2], 5002);
+    let connected = connect(&phone.adb, &phone.lan, &phone.store, None)
+        .await
+        .unwrap();
+    assert_eq!(connected.device.serial, "10.0.0.2:5002");
 }

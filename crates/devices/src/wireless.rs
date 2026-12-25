@@ -1,5 +1,6 @@
 //! Pairing and connection workflows.
 
+use std::net::Ipv4Addr;
 use std::time::Duration;
 
 use flutterlink_adb::{
@@ -9,7 +10,7 @@ use flutterlink_config::{ConfigError, SavedDevice, Store};
 use serde::Serialize;
 use tokio::time::{Instant, sleep};
 
-use crate::{Connection, Device, list};
+use crate::{Connection, Device, Lan, list};
 
 /// Discovery needs a moment after the ADB server starts or a screen is opened.
 const DISCOVERY_WAIT: Duration = Duration::from_secs(5);
@@ -46,14 +47,23 @@ pub struct Connected {
 }
 
 /// Finds the one device whose pairing screen is open.
-pub async fn find_pairing_endpoint(adb: &Adb) -> Result<Endpoint, WirelessError> {
-    let found = discover(adb, ServiceKind::Pairing, |services| !services.is_empty()).await?;
+pub async fn find_pairing_endpoint(
+    adb: &Adb,
+    lan: &Lan,
+    store: &Store,
+) -> Result<Endpoint, WirelessError> {
+    let known = hosts(&store.load_devices()?);
+    let found = discover(adb, lan, ServiceKind::Pairing, &known, |services| {
+        !services.is_empty()
+    })
+    .await?;
     only_one(found)?.ok_or(WirelessError::NoPairingDevice)
 }
 
 /// Pairs, then connects if the device can be found on the network.
 pub async fn pair(
     adb: &Adb,
+    lan: &Lan,
     store: &Store,
     endpoint: &Endpoint,
     code: &PairingCode,
@@ -64,17 +74,18 @@ pub async fn pair(
 
     // The ADB server may connect to a newly paired device by itself. Give it a
     // moment first, otherwise the same phone is listed twice.
+    let host = host_ip(endpoint).into_iter().collect::<Vec<_>>();
     let started = Instant::now();
     while started.elapsed() < DISCOVERY_WAIT {
         if let Some(device) = find_online(adb, Some(&id), None).await? {
-            let address = address_of(adb, &id).await?;
+            let address = address_of(adb, lan, &id, &host).await?;
             remember(store, Some(id), address, &device)?;
             return Ok(Paired {
                 device: Some(device),
             });
         }
         if started.elapsed() > 3 * POLL_INTERVAL
-            && let Some(address) = address_of(adb, &id).await?
+            && let Some(address) = address_of(adb, lan, &id, &host).await?
             && let Ok(device) = connect_to(adb, store, Some(id.clone()), &address).await
         {
             return Ok(Paired {
@@ -92,14 +103,17 @@ pub async fn pair(
 /// announcing itself, so other people's phones are left alone.
 pub async fn connect(
     adb: &Adb,
+    lan: &Lan,
     store: &Store,
     target: Option<&Endpoint>,
 ) -> Result<Connected, WirelessError> {
     if let Some(endpoint) = target {
-        let services = adb.mdns_services().await.unwrap_or_default();
-        let service = services
+        let host = host_ip(endpoint).into_iter().collect::<Vec<_>>();
+        let service = look(adb, lan, ServiceKind::Connect, &host)
+            .await
+            .unwrap_or_default()
             .into_iter()
-            .find(|s| s.kind == ServiceKind::Connect && s.endpoint == *endpoint);
+            .find(|s| s.endpoint == *endpoint);
         return connect_or_reuse(adb, store, service.map(|s| s.id), endpoint).await;
     }
 
@@ -113,7 +127,7 @@ pub async fn connect(
         }
     }
 
-    let services = discover(adb, ServiceKind::Connect, |found| {
+    let services = discover(adb, lan, ServiceKind::Connect, &hosts(&saved), |found| {
         if saved.is_empty() {
             !found.is_empty()
         } else {
@@ -152,7 +166,30 @@ pub async fn connect(
 }
 
 fn is_known(known: &SavedDevice, service: &MdnsService) -> bool {
-    known.id.as_ref() == Some(&service.id) || known.address == service.endpoint.to_string()
+    match &known.id {
+        Some(id) => *id == service.id || known.address == service.endpoint.to_string(),
+        // Saved by address only. The port changes, so the host has to be enough; a
+        // phone that was never paired refuses the connection anyway.
+        None => known
+            .address
+            .parse::<Endpoint>()
+            .is_ok_and(|saved| saved.host() == service.endpoint.host()),
+    }
+}
+
+/// Where saved phones were last seen, to ask them directly.
+fn hosts(saved: &[SavedDevice]) -> Vec<Ipv4Addr> {
+    let mut hosts: Vec<Ipv4Addr> = saved
+        .iter()
+        .filter_map(|known| host_ip(&known.address.parse().ok()?))
+        .collect();
+    hosts.sort();
+    hosts.dedup();
+    hosts
+}
+
+fn host_ip(endpoint: &Endpoint) -> Option<Ipv4Addr> {
+    endpoint.host().parse().ok()
 }
 
 /// Connects unless the device is already there, perhaps under its network name:
@@ -249,28 +286,63 @@ async fn find_online(
         .find(|d| d.state == DeviceState::Online && matches(&d.serial)))
 }
 
-async fn address_of(adb: &Adb, id: &str) -> Result<Option<Endpoint>, AdbError> {
-    Ok(adb
-        .mdns_services()
-        .await?
+async fn address_of(
+    adb: &Adb,
+    lan: &Lan,
+    id: &str,
+    host: &[Ipv4Addr],
+) -> Result<Option<Endpoint>, AdbError> {
+    let services = look(adb, lan, ServiceKind::Connect, host).await?;
+    Ok(services
         .into_iter()
-        .find(|s| s.kind == ServiceKind::Connect && s.id == id)
+        .find(|s| s.id == id)
         .map(|s| s.endpoint))
 }
 
-/// Polls until `enough` is satisfied or time runs out; returns what was seen last.
+/// One look at the network, through both ADB and our own questions.
+async fn look(
+    adb: &Adb,
+    lan: &Lan,
+    kind: ServiceKind,
+    known: &[Ipv4Addr],
+) -> Result<Vec<MdnsService>, AdbError> {
+    let (mut found, from_adb) = tokio::join!(lan.ask(kind, known), adb.mdns_services());
+    match from_adb {
+        // Our own answers are fresh, while ADB can remember an old port.
+        Ok(services) => merge(&mut found, services.into_iter().filter(|s| s.kind == kind)),
+        Err(error) if found.is_empty() => return Err(error),
+        Err(_) => {}
+    }
+    Ok(found)
+}
+
+/// Adds phones that are not listed yet.
+fn merge(found: &mut Vec<MdnsService>, more: impl IntoIterator<Item = MdnsService>) {
+    for service in more {
+        if !found.iter().any(|s| s.id == service.id) {
+            found.push(service);
+        }
+    }
+}
+
+/// Looks until `enough` is satisfied or time runs out; returns everything seen, with
+/// the latest address of each phone.
 async fn discover(
     adb: &Adb,
+    lan: &Lan,
     kind: ServiceKind,
+    known: &[Ipv4Addr],
     enough: impl Fn(&[MdnsService]) -> bool,
 ) -> Result<Vec<MdnsService>, AdbError> {
     let started = Instant::now();
+    let mut seen = Vec::new();
     loop {
-        let mut found = adb.mdns_services().await?;
-        found.retain(|service| service.kind == kind);
+        let mut found = look(adb, lan, kind, known).await?;
+        merge(&mut found, seen);
         if enough(&found) || started.elapsed() >= DISCOVERY_WAIT {
             return Ok(found);
         }
+        seen = found;
         sleep(POLL_INTERVAL).await;
     }
 }
