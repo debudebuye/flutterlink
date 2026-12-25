@@ -1,12 +1,11 @@
 //! The `run` command: keyboard and Ctrl+C in, events out.
 
 use std::io::IsTerminal;
-use std::thread;
 
 use flutterlink_core::{Action, Error, FlutterLink, Request, RunEnd, run_channel};
 use tokio::sync::mpsc;
 
-use crate::output;
+use crate::{keys, output};
 
 pub async fn run(
     link: &FlutterLink,
@@ -22,9 +21,8 @@ pub async fn run(
     ));
     let interactive = !json && std::io::stdin().is_terminal();
     let (sender, requests) = run_channel();
-    if interactive {
-        read_keyboard(sender.clone());
-    }
+    // Kept until the run ends, then the terminal behaves normally again.
+    let _single_keys = interactive.then(|| keys::listen(sender.clone()));
     stop_on_ctrl_c(sender.clone());
     let end = link
         .run(&target, (sender, requests), |event| {
@@ -41,28 +39,6 @@ pub async fn run(
         output::run_end(end);
     }
     Ok(end)
-}
-
-/// Reads a letter followed by Enter. A plain thread, because a blocked read would
-/// otherwise keep the program from exiting.
-fn read_keyboard(sender: mpsc::Sender<Request>) {
-    thread::spawn(move || {
-        for line in std::io::stdin().lines().map_while(Result::ok) {
-            let action = match line.trim() {
-                "r" => Action::Reload,
-                "R" => Action::Restart,
-                "q" => Action::Stop,
-                "" => continue,
-                _ => {
-                    output::progress(output::KEYS);
-                    continue;
-                }
-            };
-            if sender.blocking_send(action.into()).is_err() {
-                break;
-            }
-        }
-    });
 }
 
 /// The first Ctrl+C stops the app properly; a second one ends it by force.

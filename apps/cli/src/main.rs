@@ -1,5 +1,6 @@
 #[cfg(windows)]
 mod double_click;
+mod keys;
 mod output;
 mod prompt;
 mod run;

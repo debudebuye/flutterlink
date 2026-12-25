@@ -188,6 +188,7 @@ dependencies = [
  "anstream",
  "clap",
  "flutterlink-core",
+ "libc",
  "owo-colors",
  "serde",
  "serde_json",

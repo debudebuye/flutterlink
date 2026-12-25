@@ -247,7 +247,7 @@ fn table<const N: usize>(
     }
 }
 
-pub const KEYS: &str = "Type r to hot reload, R to hot restart or q to stop, then press Enter.";
+pub const KEYS: &str = "Press r to hot reload, R to hot restart or q to stop.";
 
 /// One event per line, for programs that read a stream.
 pub fn json_line(value: &impl Serialize) {
