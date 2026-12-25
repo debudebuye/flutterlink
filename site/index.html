@@ -38,7 +38,7 @@
     <h1>Pair your phone once. Forget the ADB commands.</h1>
     <p class="lead">FlutterLink connects Android phones over Wi-Fi, finds them again when the port changes, and keeps track of your Flutter projects. It is a free command-line tool for Windows and Linux.</p>
     <p class="actions">
-      <a class="button" href="#install">Install</a>
+      <a class="button" href="#install">Download</a>
       <a href="https://github.com/debudebuye/flutterlink">View the source</a>
     </p>
   </section>
@@ -150,7 +150,7 @@ Pairing code shown on 192.168.1.20:37251: 482915
       </ul>
       <h3>Planned</h3>
       <ul>
-        <li>Ready-made downloads and installers</li>
+        <li>Installers for Windows and Linux</li>
         <li>Filtered Android logs</li>
         <li>Building and installing APKs</li>
         <li>Desktop app</li>
@@ -160,12 +160,28 @@ Pairing code shown on 192.168.1.20:37251: 482915
 
   <section aria-labelledby="install">
     <h2 id="install">Install</h2>
-    <p>There is no ready-made download yet, so for now you build it with <a href="https://rustup.rs">Rust</a> 1.88 or newer. Using it needs ADB, which comes with Android Studio.</p>
-    <pre class="sample" tabindex="0" aria-label="Install commands">git clone https://github.com/debudebuye/flutterlink
-cd flutterlink
-cargo install --locked --path apps/cli
-flutterlink doctor</pre>
-    <p>On Windows with Rust's GNU toolchain, read the <a href="https://github.com/debudebuye/flutterlink#build">build notes</a> first.</p>
+    <p>Download, extract, run. You need ADB, which comes with Android Studio. You do not need Rust.</p>
+    <p class="actions">
+      <a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">Download for Windows</a>
+      <a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz">Download for Linux</a>
+      <a href="https://github.com/debudebuye/flutterlink/releases/latest">Release notes and checksums</a>
+    </p>
+    <div class="split steps">
+      <div>
+        <h3>Windows 10 or 11, 64-bit</h3>
+        <p>Extract the zip, open a terminal in the extracted folder and run:</p>
+        <pre class="sample" tabindex="0" aria-label="Windows command">.\flutterlink doctor</pre>
+        <p>The program is not code-signed yet, so Windows may show a warning the first time.</p>
+      </div>
+      <div>
+        <h3>Linux, 64-bit</h3>
+        <p>In the folder you downloaded it to, run:</p>
+        <pre class="sample" tabindex="0" aria-label="Linux commands">tar -xzf flutterlink-linux-x64.tar.gz
+cd flutterlink-linux-x64
+./flutterlink doctor</pre>
+      </div>
+    </div>
+    <p>To type <code>flutterlink</code> from any folder, add the extracted folder to your PATH. You can also <a href="https://github.com/debudebuye/flutterlink#build-from-source">build it from source</a>.</p>
   </section>
 </main>
 

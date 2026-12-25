@@ -107,6 +107,7 @@ pre .err { color: var(--red); }
 
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 2rem 3.5rem; align-items: start; }
 .sample { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--term); color: var(--term-ink); border: 1px solid var(--term-line); border-radius: 12px; padding: 1.25rem 1.4rem; overflow-x: auto; font-size: .875rem; line-height: 1.65; }
+.steps { margin: 2.25rem 0 1.5rem; }
 ul { padding-left: 1.2rem; }
 ul + h3 { margin-top: 1.75rem; }
 .commands { margin: 1.5rem 0 0; }
