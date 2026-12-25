@@ -1,3 +1,5 @@
+use std::path::PathBuf;
+
 use serde::{Deserialize, Serialize};
 
 /// A wireless device that connected successfully before.
@@ -15,6 +17,16 @@ impl SavedDevice {
     fn is_same_device(&self, other: &Self) -> bool {
         self.address == other.address || (self.id.is_some() && self.id == other.id)
     }
+}
+
+/// Project folders the user has added or that a scan found.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SavedProjects {
+    pub active: Option<PathBuf>,
+    pub paths: Vec<PathBuf>,
+    /// Whether a scan has completed, so an empty list is not scanned every time.
+    pub scanned: bool,
 }
 
 /// Puts `device` first, replacing any earlier entry for it.

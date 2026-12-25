@@ -1,7 +1,7 @@
 # FlutterLink architecture
 
-Status: Phase 1 steps 1 to 3 are implemented. Not built yet:
-projects, running apps, logs and the desktop app.
+Status: Phase 1 steps 1 to 4 are implemented. Not built yet:
+running apps, logs and the desktop app.
 
 ## Shape
 
@@ -28,7 +28,7 @@ Dependencies point one way. No library crate prints, prompts or exits.
 | `adb` | Locate `adb`, build its arguments, parse its output | `Adb::locate`, `devices`, `pair`, `connect`, `disconnect`, `tcpip`, `mdns_services` |
 | `devices` | Merge ADB data with saved endpoints into one device model; run the pairing and connection workflows | `list`, `pair`, `connect`, `forget` |
 | `flutter` | Locate the SDK, read its version, build commands, speak the `flutter run --machine` protocol | `Sdk::locate`, `RunSession` |
-| `projects` | Validate `pubspec.yaml`, keep recent projects and the active one | `inspect`, `add`, `select`, `list` |
+| `projects` | Find apps under the user folder, validate `pubspec.yaml`, keep known projects and the active one | `inspect`, `list`, `add`, `select` |
 | `logging` | Parse and filter Logcat, detect crashes | `LogEntry`, `LogFilter`, `stream` |
 | `core` | The `FlutterLink` facade shared by both front ends, plus `doctor` | `FlutterLink::open` |
 

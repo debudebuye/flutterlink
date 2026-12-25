@@ -1,6 +1,7 @@
 use flutterlink_adb::AdbError;
 use flutterlink_config::ConfigError;
 use flutterlink_devices::WirelessError;
+use flutterlink_projects::ProjectError;
 
 use crate::doctor::{FIX_SETTINGS, INSTALL_ADB};
 
@@ -12,6 +13,10 @@ pub enum Error {
     Adb(#[from] AdbError),
     #[error(transparent)]
     Wireless(#[from] WirelessError),
+    #[error(transparent)]
+    Project(#[from] ProjectError),
+    #[error("could not find your user folder")]
+    NoHome,
 }
 
 impl Error {
@@ -20,7 +25,8 @@ impl Error {
         match self {
             Self::Adb(error) | Self::Wireless(WirelessError::Adb(error)) => adb_hint(error),
             Self::Wireless(error) => wireless_hint(error),
-            Self::Config(_) => None,
+            Self::Project(error) => project_hint(error),
+            Self::Config(_) | Self::NoHome => None,
         }
     }
 }
@@ -50,5 +56,18 @@ fn wireless_hint(error: &WirelessError) -> Option<&'static str> {
         WirelessError::Ambiguous(_) => Some("run the command again with the one you want"),
         WirelessError::NotConnected(_) => Some("run `flutterlink devices` to see serials"),
         WirelessError::NothingConnected | WirelessError::Adb(_) | WirelessError::Config(_) => None,
+    }
+}
+
+fn project_hint(error: &ProjectError) -> Option<&'static str> {
+    match error {
+        ProjectError::Unknown(_) => Some(
+            "run `flutterlink projects` to see names, or `flutterlink projects --scan` to search again",
+        ),
+        ProjectError::Ambiguous { .. } => {
+            Some("use the full folder: `flutterlink project select \"<folder>\"`")
+        }
+        ProjectError::NoPubspec(_) => Some("choose the folder that contains pubspec.yaml"),
+        ProjectError::NotAnApp { .. } | ProjectError::Io { .. } | ProjectError::Config(_) => None,
     }
 }

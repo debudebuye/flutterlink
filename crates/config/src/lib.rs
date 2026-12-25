@@ -2,7 +2,7 @@
 
 mod saved;
 
-pub use saved::SavedDevice;
+pub use saved::{SavedDevice, SavedProjects};
 
 use std::fs;
 use std::io::{self, Write};
@@ -72,6 +72,15 @@ impl Store {
         let mut devices = self.load_devices()?;
         saved::remember(&mut devices, device);
         save(&self.devices_path(), &devices)
+    }
+
+    /// Known projects and the active one.
+    pub fn load_projects(&self) -> Result<SavedProjects, ConfigError> {
+        load(&self.dir.join("projects.json"))
+    }
+
+    pub fn save_projects(&self, projects: &SavedProjects) -> Result<(), ConfigError> {
+        save(&self.dir.join("projects.json"), projects)
     }
 
     fn devices_path(&self) -> PathBuf {

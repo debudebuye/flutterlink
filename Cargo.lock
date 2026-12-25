@@ -176,8 +176,10 @@ dependencies = [
  "flutterlink-devices",
  "flutterlink-flutter",
  "flutterlink-process",
+ "flutterlink-projects",
  "serde",
  "thiserror",
+ "tokio",
 ]
 
 [[package]]
@@ -213,6 +215,16 @@ dependencies = [
  "thiserror",
  "tokio",
  "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "flutterlink-projects"
+version = "0.1.0"
+dependencies = [
+ "flutterlink-config",
+ "serde",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]

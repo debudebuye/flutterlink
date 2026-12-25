@@ -11,6 +11,9 @@ pub use flutterlink_adb::{
 pub use flutterlink_config::{ConfigError, SavedDevice, Settings, Store};
 pub use flutterlink_devices::{Connected, Connection, Device, Paired, WirelessError};
 pub use flutterlink_flutter::{FlutterError, FlutterSdk};
+pub use flutterlink_projects::{Project, ProjectError, ProjectList};
+
+use std::path::Path;
 
 use flutterlink_adb::Adb;
 use flutterlink_process::system_env;
@@ -60,6 +63,26 @@ impl FlutterLink {
     /// Restarts the shared ADB server, dropping all wireless connections.
     pub async fn restart_adb(&self) -> Result<(), Error> {
         Ok(self.adb()?.restart_server().await?)
+    }
+
+    /// Lists Flutter apps. The first call, or `rescan`, searches the user's folder.
+    pub async fn projects(&self, rescan: bool) -> Result<ProjectList, Error> {
+        let store = self.store.clone();
+        let home = std::env::home_dir().ok_or(Error::NoHome)?;
+        // Searching reads thousands of folders, so keep it off the async thread.
+        tokio::task::spawn_blocking(move || flutterlink_projects::list(&store, &home, rescan))
+            .await
+            .expect("project search does not panic")
+            .map_err(Error::from)
+    }
+
+    pub fn add_project(&self, path: &Path) -> Result<Project, Error> {
+        Ok(flutterlink_projects::add(&self.store, path)?)
+    }
+
+    /// Makes a project active, by name or folder.
+    pub fn select_project(&self, wanted: &str) -> Result<Project, Error> {
+        Ok(flutterlink_projects::select(&self.store, wanted)?)
     }
 
     fn adb(&self) -> Result<Adb, AdbError> {

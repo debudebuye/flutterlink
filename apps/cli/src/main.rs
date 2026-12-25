@@ -1,6 +1,7 @@
 mod output;
 mod prompt;
 
+use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
@@ -51,6 +52,29 @@ enum Command {
     ///
     /// Drops all wireless connections, including those of other tools.
     RestartAdb,
+    /// List Flutter projects, searching your user folder the first time
+    Projects {
+        /// Search again for new projects
+        #[arg(long)]
+        scan: bool,
+    },
+    /// Add or select a Flutter project
+    #[command(subcommand)]
+    Project(ProjectCommand),
+}
+
+#[derive(Subcommand)]
+enum ProjectCommand {
+    /// Add a project from any folder
+    Add {
+        #[arg(default_value = ".")]
+        folder: PathBuf,
+    },
+    /// Choose the active project
+    Select {
+        /// Project name or folder
+        project: String,
+    },
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -112,6 +136,19 @@ async fn run(cli: Cli) -> Result<ExitCode, Error> {
         Command::RestartAdb => {
             link.restart_adb().await?;
             output::progress("ADB server restarted.");
+        }
+        Command::Projects { scan } => {
+            output::progress("Reading projects...");
+            output::show(json, &link.projects(scan).await?, output::projects);
+        }
+        Command::Project(ProjectCommand::Add { folder }) => {
+            output::show(json, &link.add_project(&folder)?, |p| {
+                output::project("Added", p)
+            });
+        }
+        Command::Project(ProjectCommand::Select { project }) => {
+            let project = link.select_project(&project)?;
+            output::show(json, &project, |p| output::project("Active project:", p));
         }
     }
     Ok(ExitCode::SUCCESS)

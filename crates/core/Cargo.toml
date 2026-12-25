@@ -14,5 +14,7 @@ flutterlink-config.workspace = true
 flutterlink-devices.workspace = true
 flutterlink-flutter.workspace = true
 flutterlink-process.workspace = true
+flutterlink-projects.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+tokio.workspace = true

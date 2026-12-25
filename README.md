@@ -21,11 +21,14 @@ Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 | `flutterlink connect [ip:port]` | Reconnects the last used phone, or connects to an address |
 | `flutterlink disconnect [serial]` | Disconnects a Wi-Fi device |
 | `flutterlink restart-adb` | Restarts the ADB server when a phone on the network is not found |
+| `flutterlink projects [--scan]` | Finds and lists your Flutter apps, most recently edited first |
+| `flutterlink project add [folder]` | Adds an app from any folder |
+| `flutterlink project select <name or folder>` | Chooses the active project |
 
 All commands accept `--json`. Errors go to stderr and exit with a non-zero code.
 `doctor` exits with 1 when a required tool is missing.
 
-Projects, running apps, logs and the desktop app are planned.
+Running apps, logs and the desktop app are planned.
 See [docs/architecture.md](docs/architecture.md).
 
 ## Build

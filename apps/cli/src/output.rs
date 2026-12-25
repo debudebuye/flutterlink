@@ -1,7 +1,9 @@
 //! Terminal rendering. Colour is dropped automatically when output is piped.
 
 use anstream::{eprintln, println};
-use flutterlink_core::{Connected, Connection, Device, DeviceState, Error, Paired, Report, Status};
+use flutterlink_core::{
+    Connected, Connection, Device, DeviceState, Error, Paired, Project, ProjectList, Report, Status,
+};
 use owo_colors::OwoColorize;
 use serde::Serialize;
 
@@ -41,30 +43,11 @@ pub fn devices(devices: &[Device]) {
         return;
     }
     let rows: Vec<[String; 5]> = devices.iter().map(row).collect();
-    let header = ["DEVICE", "ANDROID", "CONNECTION", "STATE", "SERIAL"].map(String::from);
-    let widths: [usize; 5] = std::array::from_fn(|column| {
-        rows.iter()
-            .chain([&header])
-            .map(|row| row[column].chars().count())
-            .max()
-            .unwrap_or(0)
-    });
-    println!("{}", line(&header, &widths).bold());
-    for (device, row) in devices.iter().zip(&rows) {
-        println!("{}", line(row, &widths));
-        if let Some(hint) = device.hint() {
-            println!("  {} {hint}", "try:".cyan());
-        }
-    }
-}
-
-fn line(row: &[String; 5], widths: &[usize; 5]) -> String {
-    let cells: Vec<String> = row
-        .iter()
-        .zip(widths)
-        .map(|(cell, width)| format!("{cell:<width$}"))
-        .collect();
-    cells.join("  ").trim_end().to_owned()
+    table(
+        ["DEVICE", "ANDROID", "CONNECTION", "STATE", "SERIAL"],
+        &rows,
+        |index| devices[index].hint(),
+    );
 }
 
 fn row(device: &Device) -> [String; 5] {
@@ -147,5 +130,91 @@ fn ready(device: &Device, verb: &str) {
     println!("{} {name}, Android {android}, {serial}", verb.green());
     if let Some(hint) = device.hint() {
         println!("  {state}. {} {hint}", "try:".cyan());
+    }
+}
+
+pub fn projects(list: &ProjectList) {
+    if list.projects.is_empty() {
+        println!("No Flutter projects found.");
+        println!(
+            "  {} add one with `flutterlink project add <folder>`",
+            "try:".cyan()
+        );
+    } else {
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |time| time.as_secs());
+        let rows: Vec<[String; 4]> = list
+            .projects
+            .iter()
+            .map(|p| {
+                [
+                    format!("{} {}", if p.active { "*" } else { " " }, p.name),
+                    p.version.clone().unwrap_or_else(|| "-".into()),
+                    p.modified
+                        .map_or_else(|| "-".into(), |t| age(now.saturating_sub(t))),
+                    p.path.display().to_string(),
+                ]
+            })
+            .collect();
+        table(["  PROJECT", "VERSION", "EDITED", "FOLDER"], &rows, |_| {
+            None
+        });
+    }
+    if !list.complete {
+        println!(
+            "{} the search took too long and may have missed some projects",
+            "warn".yellow()
+        );
+    }
+}
+
+pub fn project(verb: &str, project: &Project) {
+    println!(
+        "{} {}, {}",
+        verb.green(),
+        project.name,
+        project.path.display()
+    );
+}
+
+fn age(seconds: u64) -> String {
+    match seconds / 86_400 {
+        0 => "today".into(),
+        1 => "yesterday".into(),
+        days @ 2..=59 => format!("{days} days ago"),
+        days @ 60..=729 => format!("{} months ago", days / 30),
+        days => format!("{} years ago", days / 365),
+    }
+}
+
+/// Prints aligned columns, with an optional hint under each row.
+fn table<const N: usize>(
+    header: [&str; N],
+    rows: &[[String; N]],
+    hint: impl Fn(usize) -> Option<&'static str>,
+) {
+    let header = header.map(String::from);
+    let widths: [usize; N] = std::array::from_fn(|column| {
+        rows.iter()
+            .chain([&header])
+            .map(|row| row[column].chars().count())
+            .max()
+            .unwrap_or(0)
+    });
+    let line = |row: &[String; N]| {
+        let cells: Vec<String> = row
+            .iter()
+            .zip(widths)
+            .map(|(cell, width)| format!("{cell:<width$}"))
+            .collect();
+        cells.join("  ").trim_end().to_owned()
+    };
+    println!("{}", line(&header).bold());
+    for (index, row) in rows.iter().enumerate() {
+        println!("{}", line(row));
+        if let Some(hint) = hint(index) {
+            println!("  {} {hint}", "try:".cyan());
+        }
     }
 }

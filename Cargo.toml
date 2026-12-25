@@ -17,6 +17,7 @@ flutterlink-adb = { path = "crates/adb" }
 flutterlink-flutter = { path = "crates/flutter" }
 flutterlink-devices = { path = "crates/devices" }
 flutterlink-process = { path = "crates/process_manager" }
+flutterlink-projects = { path = "crates/projects" }
 flutterlink-config = { path = "crates/config" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
