@@ -25,7 +25,7 @@ Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 | `flutterlink restart-adb` | Restarts the ADB server when a phone on the network is not found |
 | `flutterlink projects [--scan]` | Finds and lists your Flutter apps, most recently edited first |
 | `flutterlink project add [folder]` | Adds an app from any folder |
-| `flutterlink project select <name or folder>` | Chooses the active project |
+| `flutterlink project <number, name or folder>` | Chooses the active project |
 | `flutterlink run [--project P] [--device D]` | Runs an app; type `r` to reload, `R` to restart or `q` to stop, then press Enter |
 | `flutterlink reload`, `restart`, `stop` | Controls the running app from another terminal |
 

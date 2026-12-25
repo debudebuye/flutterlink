@@ -1,10 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 - 2026-12-25
 
 - `connect` and `run` ask known phones directly, so they find a phone on a new port
   even when ADB does not see it
 - One phone is no longer saved several times under different ports
+- `projects` numbers its list, and `project <number>` selects from it
+- A project name that is not found brings suggestions
 - `project <name or folder>` works without `select`
 
 ## 0.2.0 - 2026-12-25
