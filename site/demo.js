@@ -6,6 +6,9 @@
   const form = document.getElementById("prompt");
   const input = document.getElementById("command");
   const picks = document.getElementById("picks");
+  const buttons = picks.querySelectorAll("button");
+  const appText = document.getElementById("app-text");
+  const TEXTS = ["Hello", "Hello, hot reload", "Saved, and already here"];
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const ADDRESS = "192.168.1.20:41235";
@@ -16,7 +19,7 @@
     ["habit_tracker", "0.9.2+3", "4 days ago"],
     ["weather_demo", "1.0.0+1", "3 months ago"],
   ];
-  const state = { paired: false, connected: false, active: null };
+  const state = { paired: false, connected: false, active: null, running: null };
 
   const wait = (ms) => new Promise((done) => setTimeout(done, still ? 0 : ms));
   const add = (text, tag, name) => {
@@ -34,13 +37,21 @@
   const type = async (text, pace) => {
     for (const letter of text) { add(letter); await wait(pace); }
   };
-  const show = () => { phone.dataset.state = state.connected ? "connected" : "idle"; };
+  const show = () => { phone.dataset.state = state.running ? "running" : state.connected ? "connected" : "idle"; };
   const columns = (rows) => {
     const widths = rows[0].map((_, i) => Math.max(...rows.map((row) => row[i].length)));
     rows.forEach((row, index) => {
       const text = row.map((cell, i) => cell.padEnd(widths[i])).join("  ").trimEnd();
       add(text + "\n", index ? "span" : "b", "row");
     });
+  };
+
+  const control = async (done, pause) => {
+    if (!state.running) {
+      return fail("no app is running", "start one with `flutterlink run`; apps started elsewhere are not visible here");
+    }
+    await wait(pause);
+    good(done, ` ${state.running} on ${ADDRESS}`);
   };
 
   const commands = {
@@ -73,6 +84,7 @@
     async disconnect() {
       if (!state.connected) return fail("no wireless device is connected");
       state.connected = false;
+      state.running = null;
       show();
       line(`Disconnected ${ADDRESS}`);
     },
@@ -104,6 +116,37 @@
       state.active = found[0];
       good("Active project:", ` ${found[0]}, ${HOME}\\${found[0]}`);
     },
+    async run() {
+      if (!state.active) {
+        return fail("no project is selected", "run this inside a project, or choose one with `flutterlink project select <name>`");
+      }
+      if (!state.paired) return fail("no device is connected", "connect a phone with `flutterlink pair`, or plug one in");
+      state.connected = true;
+      show();
+      note(`Running ${state.active} on Pixel 7...`);
+      await wait(500);
+      line("Launching lib\\main.dart on Pixel 7 in debug mode...");
+      note("Running Gradle task 'assembleDebug'...");
+      await wait(1500);
+      note("Installing build\\app\\outputs\\flutter-apk\\app-debug.apk...");
+      await wait(700);
+      state.running = state.active;
+      document.getElementById("app-name").textContent = state.running;
+      appText.textContent = TEXTS[0];
+      show();
+      good("The app is running.");
+      note("(Demo: now use reload, restart or stop, as if from a second terminal.)");
+    },
+    async reload() {
+      await control("Reloaded", 700);
+      appText.textContent = TEXTS[(TEXTS.indexOf(appText.textContent) + 1) % TEXTS.length];
+    },
+    restart: () => control("Restarted", 1400),
+    async stop() {
+      await control("Stopped", 500);
+      state.running = null;
+      show();
+    },
     async doctor() {
       const row = (name, text) => { add("ok     ", "b", "ok"); line(`${name.padEnd(13)}${text}`); };
       await wait(300);
@@ -116,7 +159,7 @@
     },
     async help() {
       line("In this demo: pair, connect, disconnect, devices, projects,");
-      line("project select <name>, doctor");
+      line("project select <name>, run, reload, restart, stop, doctor");
     },
   };
 
@@ -125,7 +168,7 @@
     const words = text.trim().replace(/^flutterlink\s+/, "").split(/\s+/).filter(Boolean);
     if (busy) return;
     busy = true;
-    for (const button of picks.children) button.disabled = true;
+    for (const button of buttons) button.disabled = true;
     add("$", "b", "p");
     add(" flutterlink ");
     if (typed) add(words.join(" ")); else await type(words.join(" "), 35);
@@ -134,7 +177,7 @@
     if (Object.hasOwn(commands, name)) await commands[name](...rest);
     else { fail(`'${name}' is not part of this demo`); await commands.help(); }
     line();
-    for (const button of picks.children) button.disabled = false;
+    for (const button of buttons) button.disabled = false;
     busy = false;
   };
 
