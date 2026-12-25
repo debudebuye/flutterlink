@@ -60,8 +60,13 @@ enum Command {
         scan: bool,
     },
     /// Add or select a Flutter project
-    #[command(subcommand)]
-    Project(ProjectCommand),
+    #[command(args_conflicts_with_subcommands = true, arg_required_else_help = true)]
+    Project {
+        /// Project name or folder to make active, the same as `project select`
+        project: Option<String>,
+        #[command(subcommand)]
+        command: Option<ProjectCommand>,
+    },
     /// Run a Flutter app on a connected device
     ///
     /// Uses the project in the current folder, or the active project.
@@ -185,15 +190,27 @@ async fn execute(cli: Cli) -> Result<ExitCode, Error> {
         Command::Reload { app } => control(&link, Action::Reload, app, json).await?,
         Command::Restart { app } => control(&link, Action::Restart, app, json).await?,
         Command::Stop { app } => control(&link, Action::Stop, app, json).await?,
-        Command::Project(ProjectCommand::Add { folder }) => {
+        Command::Project {
+            command: Some(ProjectCommand::Add { folder }),
+            ..
+        } => {
             output::show(json, &link.add_project(&folder)?, |p| {
                 output::project("Added", p)
             });
         }
-        Command::Project(ProjectCommand::Select { project }) => {
+        Command::Project {
+            command: Some(ProjectCommand::Select { project }),
+            ..
+        }
+        | Command::Project {
+            project: Some(project),
+            command: None,
+        } => {
             let project = link.select_project(&project)?;
             output::show(json, &project, |p| output::project("Active project:", p));
         }
+        // Clap shows the help instead when nothing is given.
+        Command::Project { .. } => {}
     }
     Ok(ExitCode::SUCCESS)
 }

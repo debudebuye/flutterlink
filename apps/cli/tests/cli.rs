@@ -101,3 +101,31 @@ fn controlling_nothing_says_how_to_start() {
         assert!(stderr.contains("flutterlink run"), "{stderr}");
     }
 }
+
+#[test]
+fn project_accepts_a_name_or_folder_without_select() {
+    let config = tempfile::tempdir().unwrap();
+    let app = config.path().join("my app");
+    std::fs::create_dir_all(app.join("lib")).unwrap();
+    std::fs::write(app.join("lib/main.dart"), "").unwrap();
+    std::fs::write(
+        app.join("pubspec.yaml"),
+        "name: my_app\ndependencies:\n  flutter:\n    sdk: flutter\n",
+    )
+    .unwrap();
+    let folder = app.to_str().unwrap();
+    for args in [
+        &["project", folder][..],
+        &["project", "my_app"],
+        &["project", "select", "my_app"],
+        &["--json", "project", "my_app"],
+        &["project", "select", "my_app", "--json"],
+    ] {
+        let out = flutterlink(config.path(), args);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert!(out.status.success(), "{args:?}: {stderr}");
+        assert!(String::from_utf8_lossy(&out.stdout).contains("my_app"));
+    }
+    let unknown = flutterlink(config.path(), &["project", "missing"]);
+    assert_eq!(unknown.status.code(), Some(1));
+}

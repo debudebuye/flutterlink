@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `connect` and `run` ask known phones directly, so they find a phone on a new port
+  even when ADB does not see it
+- One phone is no longer saved several times under different ports
+- `project <name or folder>` works without `select`
+
 ## 0.2.0 - 2026-12-25
 
 - `run`: run a Flutter app on a connected device, with hot reload and hot restart from
