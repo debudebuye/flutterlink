@@ -45,7 +45,7 @@ Android Studio includes. You do not need Rust.
 | System | Download |
 |---|---|
 | Windows 10/11, 64-bit | [flutterlink-windows-x64.zip](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip) |
-| macOS, Apple Silicon and Intel (experimental) | [flutterlink-macos.tar.gz](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz) |
+| macOS, Apple Silicon and Intel | [flutterlink-macos.tar.gz](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz) |
 | Linux, 64-bit | [flutterlink-linux-x64.tar.gz](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz) |
 
 Extract it, open a terminal in the extracted folder and run `.\flutterlink doctor`
