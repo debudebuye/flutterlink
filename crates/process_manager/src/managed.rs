@@ -126,13 +126,11 @@ mod tree {
             // SAFETY: plain system call; the group was created for our child.
             if unsafe { libc::killpg(group, libc::SIGKILL) } != 0 {
                 let error = io::Error::last_os_error();
+                let code = error.raw_os_error();
                 // macOS answers EPERM when only finished processes are left. Ours all
                 // run as the same user, so it cannot mean a missing permission.
-                let gone = match error.raw_os_error() {
-                    Some(libc::ESRCH) => true,
-                    Some(libc::EPERM) => cfg!(target_os = "macos"),
-                    _ => false,
-                };
+                let gone = code == Some(libc::ESRCH)
+                    || (cfg!(target_os = "macos") && code == Some(libc::EPERM));
                 if !gone {
                     return Err(error);
                 }
