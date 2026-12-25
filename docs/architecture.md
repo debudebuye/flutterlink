@@ -57,7 +57,7 @@ locations. `doctor` reports which rule matched.
 
 | Risk | Mitigation |
 |---|---|
-| `flutter` is a batch file on Windows, so killing it can leave Dart processes running | Put the tree in a Windows Job Object; use a process group on Linux |
+| `flutter` is a batch file on Windows, so killing it can leave Dart processes running | Put the tree in a Windows Job Object; use a process group on Linux and macOS |
 | The wireless connection port changes and differs from the pairing port | Treat saved endpoints as hints; ask the phone itself for the current port over mDNS, and use `adb mdns services` as well |
 | Phones ignore multicast to save power, so ADB does not see them | Also send the mDNS question straight to the last address of each saved phone |
 | mDNS is blocked by some networks and firewalls | Always accept a manual `host:port` |

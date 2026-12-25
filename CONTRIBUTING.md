@@ -39,6 +39,6 @@ Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT
    git push origin v0.1.0
    ```
 
-GitHub runs the tests, builds the Windows and Linux files and publishes them. A tag
+GitHub runs the tests, builds the Windows, macOS and Linux files and publishes them. A tag
 with a dash, such as `v0.2.0-beta.1`, becomes a pre-release. To test the build without
 publishing, run the Release workflow by hand from the Actions tab.

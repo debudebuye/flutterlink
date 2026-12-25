@@ -13,7 +13,8 @@ account, no cloud, no telemetry.
 **[Website and live demo](https://debudebuye.github.io/flutterlink/)**
 
 **Early development.** Wireless pairing, connecting and running apps work on Windows 11 with a
-Samsung phone on Android 17. Other phones, USB and Linux still need testing.
+Samsung phone on Android 17. Other phones, USB, Linux and macOS
+still need testing.
 
 | Command | What it does |
 |---|---|
@@ -43,12 +44,14 @@ Android Studio includes. You do not need Rust.
 | System | Download |
 |---|---|
 | Windows 10/11, 64-bit | [flutterlink-windows-x64.zip](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip) |
+| macOS, Apple Silicon and Intel (experimental) | [flutterlink-macos.tar.gz](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz) |
 | Linux, 64-bit | [flutterlink-linux-x64.tar.gz](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz) |
 
 Extract it, open a terminal in the extracted folder and run `.\flutterlink doctor`
-on Windows or `./flutterlink doctor` on Linux. Add the folder to your PATH to use
-`flutterlink` from anywhere. The program is not code-signed, so Windows may show a
-warning; `SHA256SUMS.txt` on the
+on Windows or `./flutterlink doctor` on macOS and Linux. Add the folder to your PATH to use
+`flutterlink` from anywhere. It is a terminal program, so double-clicking it only shows
+these steps. The program is not code-signed, so Windows or macOS may show
+a warning; `SHA256SUMS.txt` on the
 [release page](https://github.com/debudebuye/flutterlink/releases/latest) lets you
 check the download.
 
@@ -80,7 +83,8 @@ crash with `0xc0000005`. The MSVC toolchain should not need any of this.
 ## Settings
 
 Tools are detected automatically. To override a path, create `settings.json` in
-`%APPDATA%\FlutterLink` (Windows) or `~/.config/flutterlink` (Linux):
+`%APPDATA%\FlutterLink` (Windows), `~/Library/Application Support/FlutterLink` (macOS)
+or `~/.config/flutterlink` (Linux):
 
 ```json
 {

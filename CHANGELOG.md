@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 2026-12-25
+
+- Double-clicking `flutterlink.exe` explains how to use it instead of closing at once
+- Experimental macOS version for Apple Silicon and Intel. It passes the automated tests
+  but has not been used with a real phone yet
+
 ## 0.2.1 - 2026-12-25
 
 - `connect` and `run` ask known phones directly, so they find a phone on a new port
