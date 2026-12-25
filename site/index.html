@@ -15,6 +15,7 @@
 <link rel="canonical" href="https://debudebuye.github.io/flutterlink/">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 <script src="demo.js" defer></script>
 </head>
 <body>
@@ -25,6 +26,10 @@
     <a href="#commands">Commands</a>
     <a href="#install">Install</a>
     <a href="https://github.com/debudebuye/flutterlink">GitHub</a>
+    <button id="theme" type="button" hidden>
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+    </button>
   </nav>
 </header>
 
@@ -138,11 +143,16 @@ Pairing code shown on 192.168.1.20:37251: 482915
       <p>If it fails with your phone, <a href="https://github.com/debudebuye/flutterlink/issues">open an issue</a>. That helps most right now.</p>
     </div>
     <div>
-      <h3>Not built yet</h3>
+      <h3>Being tested, not released yet</h3>
       <ul>
         <li>Run and stop apps on a phone</li>
         <li>Hot reload and hot restart</li>
-        <li>Live Android logs</li>
+      </ul>
+      <h3>Planned</h3>
+      <ul>
+        <li>Ready-made downloads and installers</li>
+        <li>Filtered Android logs</li>
+        <li>Building and installing APKs</li>
         <li>Desktop app</li>
       </ul>
     </div>
