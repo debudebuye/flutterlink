@@ -1,0 +1,27 @@
+[package]
+name = "flutterlink-devices"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+flutterlink-adb.workspace = true
+flutterlink-config.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+# Test helper only. Cargo gives integration tests the path of a package's own
+# binaries, whatever the target directory layout is.
+[[bin]]
+name = "fake_adb"
+path = "tests/support/fake_adb.rs"
+test = false
+doc = false
