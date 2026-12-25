@@ -1,6 +1,6 @@
 //! Stands in for `adb` in integration tests. Never shipped.
 //!
-//! State lives in files beside the executable, so a test that copies it into its
+//! State lives in files beside the executable, so a test that places it in its
 //! own directory gets an independent phone:
 //! - `services`: text returned by `mdns services`; its presence enables this mode
 //! - `reachable`: the one address that accepts connections
@@ -15,7 +15,9 @@ use std::{env, fs, process};
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    let dir = env::current_exe().unwrap().parent().unwrap().to_path_buf();
+    // The path we were started by, not `current_exe`, which resolves links.
+    let program = env::args_os().next().unwrap();
+    let dir = Path::new(&program).parent().unwrap().to_path_buf();
     if dir.join("services").exists() {
         wireless(&dir, &args);
     } else {

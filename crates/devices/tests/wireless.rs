@@ -1,4 +1,5 @@
 use std::fs;
+use std::path::Path;
 
 use flutterlink_adb::{Adb, AdbError, PairingCode};
 use flutterlink_config::Store;
@@ -20,7 +21,7 @@ impl Phone {
         let exe = dir
             .path()
             .join(format!("adb{}", std::env::consts::EXE_SUFFIX));
-        fs::copy(env!("CARGO_BIN_EXE_fake_adb"), &exe).unwrap();
+        install(Path::new(env!("CARGO_BIN_EXE_fake_adb")), &exe);
         let phone = Self {
             adb: Adb::new(exe),
             store: Store::at(dir.path().join("config")),
@@ -38,6 +39,18 @@ impl Phone {
     fn log(&self) -> String {
         fs::read_to_string(self.dir.path().join("log")).unwrap_or_default()
     }
+}
+
+/// Linux refuses to start a file that any process still has open for writing. A
+/// parallel test can briefly inherit the handle of a fresh copy, so link instead.
+#[cfg(unix)]
+fn install(from: &Path, to: &Path) {
+    std::os::unix::fs::symlink(from, to).unwrap();
+}
+
+#[cfg(windows)]
+fn install(from: &Path, to: &Path) {
+    fs::copy(from, to).unwrap();
 }
 
 fn code(text: &str) -> PairingCode {
