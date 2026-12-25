@@ -22,8 +22,11 @@ impl FromStr for Endpoint {
         let invalid = || InvalidEndpoint(text.to_owned());
         let (host, port) = text.trim().rsplit_once(':').ok_or_else(invalid)?;
         let port: u16 = port.parse().map_err(|_| invalid())?;
+        // "192.1.3" is a legal host name to some resolvers, but here it is a typo.
+        let numeric = host.rsplit('.').next().is_some_and(is_number);
         let valid_host = match host.strip_prefix('[').and_then(|h| h.strip_suffix(']')) {
             Some(v6) => v6.parse::<std::net::Ipv6Addr>().is_ok(),
+            None if numeric => host.parse::<std::net::Ipv4Addr>().is_ok(),
             None => {
                 host.starts_with(|c: char| c.is_ascii_alphanumeric())
                     && host
@@ -39,6 +42,10 @@ impl FromStr for Endpoint {
             port,
         })
     }
+}
+
+fn is_number(text: &str) -> bool {
+    !text.is_empty() && text.chars().all(|c| c.is_ascii_digit())
 }
 
 impl fmt::Display for Endpoint {
@@ -130,6 +137,10 @@ pub(crate) fn parse_pair(output: &str) -> Result<Option<String>, String> {
             .split_once("[guid=")
             .and_then(|(_, rest)| rest.split_once(']'))
             .map(|(guid, _)| guid.to_owned())),
+        // adb's wording for "nothing answered there".
+        None if output.contains("protocol fault") => {
+            Err("no pairing screen answered at that address".to_owned())
+        }
         None => Err(failure_text(output)),
     }
 }
@@ -185,6 +196,9 @@ mod tests {
             "-s:5555",
             "a b:5555",
             "fe80::1:5555",
+            "192.1.3:34681",
+            "192.168.1.300:5555",
+            "192.168.1.3.4:5555",
             ":5555",
         ] {
             assert!(bad.parse::<Endpoint>().is_err(), "{bad}");
@@ -224,6 +238,10 @@ mod tests {
         assert_eq!(
             parse_pair("Failed: Wrong password or connection was dropped.\n"),
             Err("Wrong password or connection was dropped.".into())
+        );
+        assert_eq!(
+            parse_pair("error: protocol fault (couldn't read status message): No error"),
+            Err("no pairing screen answered at that address".into())
         );
     }
 
