@@ -42,10 +42,10 @@ fn adb_hint(error: &AdbError) -> Option<&'static str> {
 fn wireless_hint(error: &WirelessError) -> Option<&'static str> {
     match error {
         WirelessError::NoPairingDevice => Some(
-            "on the phone open Developer options > Wireless debugging > Pair device with pairing code; if it is still not found, run `flutterlink pair <ip:port>` with the address shown there",
+            "on the phone open Developer options > Wireless debugging > Pair device with pairing code; if it is on but not found, run `flutterlink restart-adb`, or `flutterlink pair <ip:port>` with the address shown there",
         ),
         WirelessError::NothingToConnect => Some(
-            "turn on Wireless debugging on the phone, or run `flutterlink connect <ip:port>`; use `flutterlink pair` for a new device",
+            "turn on Wireless debugging on the phone; if it is on but not found, run `flutterlink restart-adb` or `flutterlink connect <ip:port>`; use `flutterlink pair` for a new device",
         ),
         WirelessError::Ambiguous(_) => Some("run the command again with the one you want"),
         WirelessError::NotConnected(_) => Some("run `flutterlink devices` to see serials"),

@@ -142,3 +142,30 @@ async fn failed_connection_is_an_error_even_when_adb_exits_with_zero() {
         Err(WirelessError::NothingConnected)
     ));
 }
+
+#[tokio::test]
+async fn phone_saved_by_address_is_recognised_under_its_network_name() {
+    let phone = Phone::new("", "10.0.0.2:4001");
+    let endpoint = "10.0.0.2:4001".parse().unwrap();
+    connect(&phone.adb, &phone.store, Some(&endpoint))
+        .await
+        .unwrap();
+    assert_eq!(phone.store.load_devices().unwrap()[0].id, None);
+
+    // Discovery starts working, repeats the phone per adapter, and the ADB server
+    // has connected to it by itself.
+    phone.set("services", &CONNECT.repeat(3));
+    phone.set("connected", "adb-PHONE-x1._adb-tls-connect._tcp");
+    let connected = connect(&phone.adb, &phone.store, None).await.unwrap();
+    assert!(connected.already_connected);
+    assert_eq!(phone.log().matches("\nconnect ").count(), 1);
+    let saved = phone.store.load_devices().unwrap();
+    assert_eq!(saved.len(), 1);
+    assert_eq!(saved[0].id.as_deref(), Some("adb-PHONE-x1"));
+}
+
+#[tokio::test]
+async fn one_phone_announced_on_several_adapters_is_not_ambiguous() {
+    let phone = Phone::new(&CONNECT.repeat(3), "10.0.0.2:4001");
+    connect(&phone.adb, &phone.store, None).await.unwrap();
+}

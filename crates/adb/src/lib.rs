@@ -97,6 +97,14 @@ impl Adb {
         Ok(wireless::parse_services(&out.stdout))
     }
 
+    /// Restarts the shared ADB server. This drops every wireless connection, also
+    /// those of other tools, so only do it when the user asks.
+    pub async fn restart_server(&self) -> Result<(), AdbError> {
+        // Fails when no server is running, which is fine here.
+        let _ = self.run(["kill-server"]).await;
+        self.run(["start-server"]).await.map(drop)
+    }
+
     /// For commands whose exit code cannot be trusted. Allows extra time because
     /// an unreachable address takes a while to fail.
     async fn run_for_text<const N: usize>(&self, args: [&str; N]) -> Result<String, AdbError> {

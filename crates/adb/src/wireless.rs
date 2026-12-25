@@ -109,22 +109,28 @@ pub struct MdnsService {
     pub endpoint: Endpoint,
 }
 
-/// Parses `adb mdns services`.
+/// Parses `adb mdns services`. A device is repeated once per network adapter on
+/// some computers, so duplicates are dropped.
 pub(crate) fn parse_services(output: &str) -> Vec<MdnsService> {
-    output
-        .lines()
-        .filter_map(|line| {
-            let mut fields = line.split('\t').map(str::trim);
-            let id = fields.next()?.to_owned();
-            let kind = match fields.next()?.trim_end_matches('.') {
-                "_adb-tls-pairing._tcp" => ServiceKind::Pairing,
-                "_adb-tls-connect._tcp" => ServiceKind::Connect,
-                _ => return None,
-            };
-            let endpoint = fields.next()?.parse().ok()?;
-            Some(MdnsService { id, kind, endpoint })
-        })
-        .collect()
+    let mut services = Vec::new();
+    for service in output.lines().filter_map(parse_service) {
+        if !services.contains(&service) {
+            services.push(service);
+        }
+    }
+    services
+}
+
+fn parse_service(line: &str) -> Option<MdnsService> {
+    let mut fields = line.split('\t').map(str::trim);
+    let id = fields.next()?.to_owned();
+    let kind = match fields.next()?.trim_end_matches('.') {
+        "_adb-tls-pairing._tcp" => ServiceKind::Pairing,
+        "_adb-tls-connect._tcp" => ServiceKind::Connect,
+        _ => return None,
+    };
+    let endpoint = fields.next()?.parse().ok()?;
+    Some(MdnsService { id, kind, endpoint })
 }
 
 /// `Ok` holds the device's network name when adb reports it.
@@ -220,6 +226,7 @@ mod tests {
         let output = "List of discovered mdns services\r\n\
             adb-R58M-aBc\t_adb-tls-connect._tcp\t192.168.1.20:41235\r\n\
             adb-R58M-aBc\t_adb-tls-pairing._tcp.\t192.168.1.20:37251\r\n\
+            adb-R58M-aBc\t_adb-tls-connect._tcp\t192.168.1.20:41235\r\n\
             adb-OLD\t_adb._tcp\t192.168.1.30:5555\r\n";
         let services = parse_services(output);
         assert_eq!(services.len(), 2);

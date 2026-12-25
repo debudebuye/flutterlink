@@ -57,6 +57,11 @@ impl FlutterLink {
         Ok(flutterlink_devices::disconnect(&self.adb()?, serial).await?)
     }
 
+    /// Restarts the shared ADB server, dropping all wireless connections.
+    pub async fn restart_adb(&self) -> Result<(), Error> {
+        Ok(self.adb()?.restart_server().await?)
+    }
+
     fn adb(&self) -> Result<Adb, AdbError> {
         flutterlink_adb::locate(&self.settings, &system_env).map(|found| Adb::new(found.path))
     }

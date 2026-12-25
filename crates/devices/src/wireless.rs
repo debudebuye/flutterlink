@@ -96,33 +96,28 @@ pub async fn connect(
     target: Option<&Endpoint>,
 ) -> Result<Connected, WirelessError> {
     if let Some(endpoint) = target {
-        let already = find_online(adb, None, Some(&endpoint.to_string())).await?;
-        if let Some(device) = already {
-            return Ok(already_connected(device));
-        }
-        let id = adb
-            .mdns_services()
-            .await
-            .unwrap_or_default()
+        let services = adb.mdns_services().await.unwrap_or_default();
+        let service = services
             .into_iter()
-            .find(|s| s.kind == ServiceKind::Connect && s.endpoint == *endpoint)
-            .map(|s| s.id);
-        return Ok(newly_connected(connect_to(adb, store, id, endpoint).await?));
+            .find(|s| s.kind == ServiceKind::Connect && s.endpoint == *endpoint);
+        return connect_or_reuse(adb, store, service.map(|s| s.id), endpoint).await;
     }
 
     let saved = store.load_devices()?;
     for known in &saved {
         if let Some(device) = find_online(adb, known.id.as_deref(), Some(&known.address)).await? {
-            return Ok(already_connected(device));
+            return Ok(Connected {
+                device,
+                already_connected: true,
+            });
         }
     }
 
-    let is_saved = |s: &MdnsService| saved.iter().any(|k| k.id.as_ref() == Some(&s.id));
     let services = discover(adb, ServiceKind::Connect, |found| {
         if saved.is_empty() {
             !found.is_empty()
         } else {
-            found.iter().any(is_saved)
+            found.iter().any(|s| saved.iter().any(|k| is_known(k, s)))
         }
     })
     .await?;
@@ -130,29 +125,55 @@ pub async fn connect(
     if saved.is_empty() {
         let id = services.first().map(|s| s.id.clone());
         let endpoint = only_one(services)?.ok_or(WirelessError::NothingToConnect)?;
-        return Ok(newly_connected(
-            connect_to(adb, store, id, &endpoint).await?,
-        ));
+        return connect_or_reuse(adb, store, id, &endpoint).await;
     }
 
     // Devices seen on the network right now come first: a stale address can take
     // many seconds to fail.
-    let announced = saved.iter().filter_map(|known| {
-        let service = services.iter().find(|s| known.id.as_ref() == Some(&s.id))?;
-        Some((known, service.endpoint.clone()))
-    });
-    let remembered = saved
-        .iter()
-        .filter(|known| !services.iter().any(|s| known.id.as_ref() == Some(&s.id)))
-        .filter_map(|known| Some((known, known.address.parse().ok()?)));
+    let mut candidates = Vec::new();
+    let mut stale = Vec::new();
+    for known in &saved {
+        if let Some(service) = services.iter().find(|s| is_known(known, s)) {
+            candidates.push((Some(service.id.clone()), service.endpoint.clone()));
+        } else if let Ok(endpoint) = known.address.parse() {
+            stale.push((known.id.clone(), endpoint));
+        }
+    }
+    candidates.append(&mut stale);
+
     let mut last_error = WirelessError::NothingToConnect;
-    for (known, endpoint) in announced.chain(remembered) {
-        match connect_to(adb, store, known.id.clone(), &endpoint).await {
-            Ok(device) => return Ok(newly_connected(device)),
+    for (id, endpoint) in candidates {
+        match connect_or_reuse(adb, store, id, &endpoint).await {
+            Ok(connected) => return Ok(connected),
             Err(error) => last_error = error,
         }
     }
     Err(last_error)
+}
+
+fn is_known(known: &SavedDevice, service: &MdnsService) -> bool {
+    known.id.as_ref() == Some(&service.id) || known.address == service.endpoint.to_string()
+}
+
+/// Connects unless the device is already there, perhaps under its network name:
+/// the ADB server connects to paired devices by itself.
+async fn connect_or_reuse(
+    adb: &Adb,
+    store: &Store,
+    id: Option<String>,
+    endpoint: &Endpoint,
+) -> Result<Connected, WirelessError> {
+    if let Some(device) = find_online(adb, id.as_deref(), Some(&endpoint.to_string())).await? {
+        remember(store, id, Some(endpoint.clone()), &device)?;
+        return Ok(Connected {
+            device,
+            already_connected: true,
+        });
+    }
+    Ok(Connected {
+        device: connect_to(adb, store, id, endpoint).await?,
+        already_connected: false,
+    })
 }
 
 /// Disconnects `target`, or the only connected wireless device.
@@ -261,18 +282,4 @@ fn only_one(mut services: Vec<MdnsService>) -> Result<Option<Endpoint>, Wireless
         ));
     }
     Ok(services.pop().map(|s| s.endpoint))
-}
-
-fn already_connected(device: Device) -> Connected {
-    Connected {
-        device,
-        already_connected: true,
-    }
-}
-
-fn newly_connected(device: Device) -> Connected {
-    Connected {
-        device,
-        already_connected: false,
-    }
 }

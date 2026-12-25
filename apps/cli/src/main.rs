@@ -47,6 +47,10 @@ enum Command {
         /// Serial shown by `flutterlink devices`; optional when only one is connected
         serial: Option<String>,
     },
+    /// Restart the ADB server when phones on the network are not found
+    ///
+    /// Drops all wireless connections, including those of other tools.
+    RestartAdb,
 }
 
 #[tokio::main(flavor = "current_thread")]
@@ -104,6 +108,10 @@ async fn run(cli: Cli) -> Result<ExitCode, Error> {
         Command::Disconnect { serial } => {
             let serial = link.disconnect(serial.as_deref()).await?;
             output::show(json, &serial, |s| output::disconnected(s));
+        }
+        Command::RestartAdb => {
+            link.restart_adb().await?;
+            output::progress("ADB server restarted.");
         }
     }
     Ok(ExitCode::SUCCESS)
