@@ -103,22 +103,23 @@
       note("Reading projects...");
       await wait(600);
       columns([
-        ["  PROJECT", "VERSION", "EDITED", "FOLDER"],
-        ...projects.map(([name, version, edited]) => [
-          `${state.active === name ? "*" : " "} ${name}`, version, edited, `${HOME}\\${name}`,
+        ["   #", "PROJECT", "VERSION", "EDITED", "FOLDER"],
+        ...projects.map(([name, version, edited], index) => [
+          `${state.active === name ? "*" : " "}  ${index + 1}`, name, version, edited, `${HOME}\\${name}`,
         ]),
       ]);
     },
-    async project(action, name) {
-      if (action !== "select" || !name) return line("Usage: flutterlink project select <PROJECT>");
-      const found = projects.find(([known]) => known === name.toLowerCase());
-      if (!found) return fail(`no known project matches \`${name}\``, "run `flutterlink projects` to see names");
+    async project(...words) {
+      const wanted = (words[0] === "select" ? words[1] : words[0]) ?? "";
+      if (!wanted) return line("Usage: flutterlink project <NUMBER OR NAME>");
+      const found = projects.find(([name]) => name === wanted.toLowerCase()) ?? projects[wanted - 1];
+      if (!found) return fail(`no known project matches \`${wanted}\``, "run `flutterlink projects` to see names, or `flutterlink projects --scan` to search again");
       state.active = found[0];
       good("Active project:", ` ${found[0]}, ${HOME}\\${found[0]}`);
     },
     async run() {
       if (!state.active) {
-        return fail("no project is selected", "run this inside a project, or choose one with `flutterlink project select <name>`");
+        return fail("no project is selected", "run this inside a project, or choose one with `flutterlink project <name>`");
       }
       if (!state.paired) return fail("no device is connected", "connect a phone with `flutterlink pair`, or plug one in");
       state.connected = true;
@@ -159,7 +160,7 @@
     },
     async help() {
       line("In this demo: pair, connect, disconnect, devices, projects,");
-      line("project select <name>, run, reload, restart, stop, doctor");
+      line("project <number or name>, run, reload, restart, stop, doctor");
     },
   };
 

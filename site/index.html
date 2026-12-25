@@ -28,7 +28,7 @@
       <a href="#features">Features</a>
       <a href="#commands">Commands</a>
       <a href="#install">Install</a>
-      <a href="https://github.com/debudebuye/flutterlink/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="tools">
       <a class="icon" href="https://github.com/debudebuye/flutterlink" aria-label="FlutterLink on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
@@ -44,7 +44,7 @@
   <section class="hero">
     <div class="wrap">
       <h1>Flutter on your phone, <span>without the cable.</span></h1>
-      <p class="lead">FlutterLink pairs Android phones over Wi-Fi, reconnects them, and runs your app with hot reload. One small program for Windows and Linux.</p>
+      <p class="lead">FlutterLink is a free command-line tool for Flutter developers. It connects your Android phone over Wi-Fi, opens your app on it and hot reloads your changes, so you can stop copying ADB addresses and ports.</p>
       <p class="actions">
         <a class="button" id="download" href="#install">Download</a>
         <a class="button quiet" href="https://github.com/debudebuye/flutterlink">View on GitHub</a>
@@ -61,7 +61,7 @@
             <button data-run="disconnect">disconnect</button>
             <p>Run apps</p>
             <button data-run="projects">projects</button>
-            <button data-run="project select shop_app">select shop_app</button>
+            <button data-run="project shop_app">project shop_app</button>
             <button data-run="run">run</button>
             <button data-run="reload">reload</button>
             <button data-run="stop">stop</button>
@@ -111,10 +111,31 @@ Pairing code shown on 192.168.1.20:37251: 482915
     </div>
   </section>
 
+  <section class="wrap" aria-labelledby="how">
+    <div class="head">
+      <h2 id="how">How it works</h2>
+      <p>Set it up once with your phone. After that, one command starts your app.</p>
+    </div>
+    <ol class="columns steps">
+      <li>
+        <h3>Pair your phone</h3>
+        <p>Open Wireless debugging on the phone, run <code>flutterlink pair</code> and type the six digits it shows.</p>
+      </li>
+      <li>
+        <h3>Choose your app</h3>
+        <p><code>flutterlink projects</code> finds the Flutter apps on your computer and numbers them. Pick one with <code>flutterlink project 1</code>.</p>
+      </li>
+      <li>
+        <h3>Run and edit</h3>
+        <p><code>flutterlink run</code> builds the app and opens it on the phone. Save a change, then reload to see it there.</p>
+      </li>
+    </ol>
+  </section>
+
   <section class="wrap" aria-labelledby="less">
     <div class="head">
-      <h2 id="less">The same morning, fewer steps</h2>
-      <p>Wireless debugging changes its port each time it is turned on. With plain ADB, you copy the new one by hand.</p>
+      <h2 id="less">What it replaces</h2>
+      <p>Android picks a new port each time Wireless debugging is turned on. With plain ADB, you read it from the phone and type it again.</p>
     </div>
     <div class="diff">
       <figure>
@@ -132,7 +153,7 @@ flutter run -d 192.168.1.20:41235</pre>
         <figcaption>With FlutterLink</figcaption>
         <pre tabindex="0"><i># the first time</i>
 flutterlink pair
-flutterlink project select shop_app
+flutterlink project shop_app
 
 <i># after that</i>
 flutterlink run</pre>
@@ -142,12 +163,12 @@ flutterlink run</pre>
 
   <section class="wrap" aria-labelledby="features">
     <div class="head">
-      <h2 id="features">What you get</h2>
+      <h2 id="features">Features</h2>
     </div>
     <div class="grid">
       <article class="wide">
         <h3>Hot reload from any terminal</h3>
-        <p>Press <kbd>r</kbd> and Enter where the app runs, or call <code>flutterlink reload</code> from another terminal, an editor task or a script.</p>
+        <p>Press <kbd>r</kbd> and Enter where the app runs, or run <code>flutterlink reload</code> from another terminal, an editor task or a script. Your app keeps its state.</p>
         <pre tabindex="0"><b class="p">$</b> flutterlink run
 <i>Running shop_app on Pixel 7...</i>
 <b class="ok">The app is running.</b>
@@ -157,7 +178,7 @@ r
       </article>
       <article>
         <h3>Finds your phone</h3>
-        <p>It remembers your last phone and looks for it on the network. If it cannot see it, pass the address the phone shows.</p>
+        <p>It asks your saved phone for its current port, even when ADB has lost track of it. You do not need to look it up.</p>
         <pre tabindex="0"><b class="p">$</b> flutterlink connect
 <i>Connecting...</i>
 <b class="ok">Connected to</b> Google Pixel 7,
@@ -165,12 +186,12 @@ Android 14 (API 34)</pre>
       </article>
       <article>
         <h3>Finds your projects</h3>
-        <p>It searches your folders for Flutter apps once, then lists them with the latest edits first.</p>
+        <p>It searches your user folder for Flutter apps and lists the latest edits first. Select one by number or name.</p>
         <pre tabindex="0"><b class="p">$</b> flutterlink projects
-<b>  PROJECT        EDITED</b>
-<b class="ok">*</b> shop_app       today
-  habit_tracker  4 days ago
-  weather_demo   3 months ago</pre>
+<b>   #  PROJECT        EDITED</b>
+<b class="ok">*</b>  1  shop_app       today
+   2  habit_tracker  4 days ago
+   3  weather_demo   3 months ago</pre>
       </article>
       <article class="wide">
         <h3>Errors with a next step</h3>
@@ -256,9 +277,9 @@ flutterlink doctor</pre>
       </dl>
       <h3>Projects</h3>
       <dl>
-        <div><dt>projects <span>[--scan]</span></dt><dd>Find and list your Flutter apps, most recently edited first</dd></div>
+        <div><dt>projects <span>[--scan]</span></dt><dd>Find and number your Flutter apps, most recently edited first</dd></div>
         <div><dt>project add <span>[folder]</span></dt><dd>Add an app from any folder</dd></div>
-        <div><dt>project select <span>&lt;name&gt;</span></dt><dd>Choose the active project</dd></div>
+        <div><dt>project <span>&lt;number or name&gt;</span></dt><dd>Choose the active project; a folder in quotes works too</dd></div>
       </dl>
       <h3>Running</h3>
       <dl>
@@ -295,11 +316,84 @@ flutterlink doctor</pre>
       </div>
     </div>
   </section>
+
+  <section class="wrap reference" aria-labelledby="faq">
+    <div class="head">
+      <h2 id="faq">Questions and answers</h2>
+      <p>Something missing? <a href="https://github.com/debudebuye/flutterlink/issues">Ask on GitHub</a>.</p>
+    </div>
+    <div class="faq">
+      <h3>Getting started</h3>
+      <details open>
+        <summary>What do I need to use it?</summary>
+        <p>A 64-bit Windows or Linux computer, an Android phone and ADB, which comes with Android Studio. To run apps you also need the Flutter SDK. <code>flutterlink doctor</code> checks all of this and tells you what is missing.</p>
+      </details>
+      <details>
+        <summary>Do I need Rust?</summary>
+        <p>No. FlutterLink is written in Rust, but the download is a finished program. You only need Rust to build it from source.</p>
+      </details>
+      <details>
+        <summary>Does it replace Flutter, ADB or Android Studio?</summary>
+        <p>No. It uses the Flutter and ADB you already have and takes care of the connection steps between them. You can keep your editor and your usual tools.</p>
+      </details>
+      <details>
+        <summary>Which phones work?</summary>
+        <p>Wi-Fi pairing needs Android 11 or newer. So far it has been tested with one Samsung phone on Android 17, so reports about other phones are welcome. iPhones are not supported.</p>
+      </details>
+      <details>
+        <summary>Is there a macOS version?</summary>
+        <p>There is no download for macOS, and it has not been tested there.</p>
+      </details>
+
+      <h3>Connecting</h3>
+      <details>
+        <summary>Do I have to pair every time?</summary>
+        <p>No. Pair once, then use <code>flutterlink connect</code>, or go straight to <code>flutterlink run</code>. Pair again only if the phone no longer lists your computer under Paired devices.</p>
+      </details>
+      <details>
+        <summary>FlutterLink cannot find my phone. What can I do?</summary>
+        <ol>
+          <li>Check that Wireless debugging is on and the screen is unlocked.</li>
+          <li>Check that the phone and computer use the same Wi-Fi. Guest, school and office networks often keep devices apart.</li>
+          <li>Pass the address from the main Wireless debugging screen: <code>flutterlink connect 192.168.1.20:41235</code>. The pairing window shows a different port.</li>
+          <li>Run <code>flutterlink restart-adb</code>. This disconnects other wireless devices too.</li>
+        </ol>
+      </details>
+
+      <h3>Projects and running</h3>
+      <details>
+        <summary>Two of my projects have the same name. How do I choose one?</summary>
+        <p>Run <code>flutterlink projects</code> and use the number in front of it, as in <code>flutterlink project 12</code>. The full folder in quotes also works.</p>
+      </details>
+      <details>
+        <summary>Why does the first run take several minutes?</summary>
+        <p>Flutter builds the whole Android app the first time, and that can need several gigabytes of disk space. Later runs are usually much faster, and a hot reload takes a few seconds.</p>
+      </details>
+      <details>
+        <summary>Can running my app delete its data on the phone?</summary>
+        <p>It can. <code>flutterlink run</code> installs a debug version. If the phone has the same app from the Play Store, Flutter may have to uninstall that one first, and its data goes with it.</p>
+      </details>
+
+      <h3>Safety and upkeep</h3>
+      <details>
+        <summary>What does it send over the internet?</summary>
+        <p>FlutterLink has no account, no telemetry and no server. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
+      </details>
+      <details>
+        <summary>Why does Windows show a warning?</summary>
+        <p>The program is not code-signed yet, so Windows does not recognise the publisher. You can compare your download with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>, or build it from source.</p>
+      </details>
+      <details>
+        <summary>How do I update or remove it?</summary>
+        <p>To update, replace the program with the one from the latest release. To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows or <code>~/.config/flutterlink</code> on Linux.</p>
+      </details>
+    </div>
+  </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p class="links"><a href="https://github.com/debudebuye/flutterlink">GitHub</a> <a href="https://github.com/debudebuye/flutterlink/releases">Releases</a> <a href="https://github.com/debudebuye/flutterlink/issues">Issues</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/LICENSE">MIT license</a></p>
+    <p class="links"><a href="https://github.com/debudebuye/flutterlink">GitHub</a> <a href="https://github.com/debudebuye/flutterlink/releases">Releases</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/debudebuye/flutterlink/issues">Issues</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/LICENSE">MIT license</a></p>
     <p>This site does not track you. FlutterLink is an independent project, not affiliated with or endorsed by Google. Flutter and Android are trademarks of Google LLC.</p>
   </div>
 </footer>

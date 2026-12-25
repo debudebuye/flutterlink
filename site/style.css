@@ -151,6 +151,19 @@ main > section + section { margin-top: clamp(5rem, 10vw, 8.5rem); }
 
 .columns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 3rem; border-top: 1px solid var(--line); padding-top: 1.75rem; }
 .columns p { margin-top: .45rem; font-size: .9375rem; color: var(--soft); }
+.steps { list-style: none; margin: 0; padding-left: 0; counter-reset: step; }
+.steps h3::before { counter-increment: step; content: counter(step); margin-right: .7rem; color: var(--accent); font-family: var(--mono); }
+.faq h3 { padding-bottom: .7rem; }
+.faq details + h3 { margin-top: 2.5rem; }
+.faq details { border-top: 1px solid var(--line); }
+.faq summary { display: flex; justify-content: space-between; gap: 1.5rem; padding: .85rem 0; font-weight: 500; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--soft); font: 1.125rem/1.4 var(--mono); }
+.faq [open] summary::after { content: "\2212"; }
+.faq summary:hover { color: var(--accent); }
+.faq details > p, .faq ol { max-width: 42rem; margin: 0; padding-bottom: 1.2rem; font-size: .9375rem; color: var(--soft); }
+.faq ol { padding-left: 1.25rem; }
+.faq li + li { margin-top: .4rem; }
 footer { margin-top: clamp(5rem, 10vw, 8.5rem); padding-block: 2.25rem 3.5rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--soft); }
 footer p + p { margin-top: 1rem; max-width: 46rem; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; }
