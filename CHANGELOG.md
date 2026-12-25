@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-12-25
+
+- While an app runs, `r`, `R` and `q` work at once, without Enter
+- Holding a key down no longer queues extra reloads or ends the app by force
+
 ## 0.4.0 - 2026-12-25
 
 - `update` installs the latest version from GitHub; `update --check` only looks for one

@@ -27,7 +27,7 @@ still need testing.
 | `flutterlink projects [--scan]` | Finds and lists your Flutter apps, most recently edited first |
 | `flutterlink project add [folder]` | Adds an app from any folder |
 | `flutterlink project <number, name or folder>` | Chooses the active project |
-| `flutterlink run [--project P] [--device D]` | Runs an app; type `r` to reload, `R` to restart or `q` to stop, then press Enter |
+| `flutterlink run [--project P] [--device D]` | Runs an app; press `r` to reload, `R` to restart or `q` to stop |
 | `flutterlink reload`, `restart`, `stop` | Controls the running app from another terminal |
 | `flutterlink version` | Shows the installed version and where it is |
 | `flutterlink update [--check]` | Installs the latest version from GitHub, or only checks for one |
