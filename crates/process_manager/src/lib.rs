@@ -3,6 +3,8 @@
 //! Nothing here goes through a shell, so arguments are never re-interpreted.
 
 mod locate;
+#[cfg(windows)]
+mod std_handles;
 
 pub use locate::{EnvLookup, Located, ToolSource, find_on_path, system_env};
 
@@ -66,6 +68,8 @@ impl CommandSpec {
     /// On timeout only the direct child is killed. That is deliberate: `adb` may
     /// have just started the shared ADB server, which other tools rely on.
     pub async fn run(self) -> Result<Output, ProcessError> {
+        #[cfg(windows)]
+        std_handles::keep_private();
         let mut command = Command::new(&self.program);
         command
             .args(&self.args)
