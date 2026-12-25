@@ -33,7 +33,24 @@ All commands accept `--json`. Errors go to stderr and exit with a non-zero code.
 Running apps, logs and the desktop app are planned.
 See [docs/architecture.md](docs/architecture.md).
 
-## Build
+## Install
+
+You need [ADB](https://developer.android.com/tools/releases/platform-tools), which
+Android Studio includes. You do not need Rust.
+
+| System | Download |
+|---|---|
+| Windows 10/11, 64-bit | [flutterlink-windows-x64.zip](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip) |
+| Linux, 64-bit | [flutterlink-linux-x64.tar.gz](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz) |
+
+Extract it, open a terminal in the extracted folder and run `.\flutterlink doctor`
+on Windows or `./flutterlink doctor` on Linux. Add the folder to your PATH to use
+`flutterlink` from anywhere. The program is not code-signed, so Windows may show a
+warning; `SHA256SUMS.txt` on the
+[release page](https://github.com/debudebuye/flutterlink/releases/latest) lets you
+check the download.
+
+## Build from source
 
 Requires Rust 1.88 or newer.
 

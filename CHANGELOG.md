@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-25
 
 - `doctor`: check Flutter, the Android SDK, ADB and devices
 - `devices`: list Android devices with model, version and connection type
