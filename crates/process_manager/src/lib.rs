@@ -3,10 +3,12 @@
 //! Nothing here goes through a shell, so arguments are never re-interpreted.
 
 mod locate;
+mod managed;
 #[cfg(windows)]
 mod std_handles;
 
 pub use locate::{EnvLookup, Located, ToolSource, find_on_path, system_env};
+pub use managed::ManagedProcess;
 
 use std::ffi::OsString;
 use std::io;
@@ -29,6 +31,7 @@ pub enum ProcessError {
 pub struct CommandSpec {
     program: PathBuf,
     args: Vec<OsString>,
+    dir: Option<PathBuf>,
     timeout: Duration,
 }
 
@@ -45,6 +48,7 @@ impl CommandSpec {
         Self {
             program: program.as_ref().to_path_buf(),
             args: Vec::new(),
+            dir: None,
             timeout: Duration::from_secs(15),
         }
     }
@@ -58,9 +62,28 @@ impl CommandSpec {
         self
     }
 
+    /// Sets the working directory.
+    pub fn current_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.dir = Some(dir.into());
+        self
+    }
+
     pub fn timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;
         self
+    }
+
+    fn command(&self) -> Command {
+        #[cfg(windows)]
+        std_handles::keep_private();
+        let mut command = Command::new(&self.program);
+        command.args(&self.args);
+        if let Some(dir) = &self.dir {
+            command.current_dir(dir);
+        }
+        #[cfg(windows)]
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW, for the desktop app
+        command
     }
 
     /// Runs the program and captures its output.
@@ -68,15 +91,8 @@ impl CommandSpec {
     /// On timeout only the direct child is killed. That is deliberate: `adb` may
     /// have just started the shared ADB server, which other tools rely on.
     pub async fn run(self) -> Result<Output, ProcessError> {
-        #[cfg(windows)]
-        std_handles::keep_private();
-        let mut command = Command::new(&self.program);
-        command
-            .args(&self.args)
-            .stdin(Stdio::null())
-            .kill_on_drop(true);
-        #[cfg(windows)]
-        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW, for the desktop app
+        let mut command = self.command();
+        command.stdin(Stdio::null()).kill_on_drop(true);
 
         match tokio::time::timeout(self.timeout, command.output()).await {
             Err(_) => Err(ProcessError::Timeout {
