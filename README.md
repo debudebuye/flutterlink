@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="FlutterLink: Android wireless debugging, without the ADB commands" width="100%">
+  <img src="docs/assets/banner.png" alt="FlutterLink: run Flutter on your phone, from any folder, without a cable" width="100%">
 </p>
 
 [![CI](https://github.com/debudebuye/flutterlink/actions/workflows/ci.yml/badge.svg)](https://github.com/debudebuye/flutterlink/actions/workflows/ci.yml)
