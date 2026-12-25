@@ -1,7 +1,6 @@
 # FlutterLink architecture
 
-Status: Phase 1 steps 1 to 3 are implemented. Step 3 (pairing and connecting) still
-needs a test with a real phone. Not built yet:
+Status: Phase 1 steps 1 to 3 are implemented. Not built yet:
 projects, running apps, logs and the desktop app.
 
 ## Shape
@@ -64,6 +63,8 @@ locations. `doctor` reports which rule matched.
 | `adb connect` can report failure in text while exiting with 0 | Classify by output as well as exit code; cover with captured samples |
 | ADB output varies by version | Keep parsers pure and tolerant; test them with recorded output |
 | Another tool may own the ADB server | Never run `kill-server` implicitly |
+| A long-running ADB server stops discovering phones after the network changes | Hint at `restart-adb`; never restart it automatically |
+| The ADB server outlives FlutterLink and can hold its output open | Do not let child processes inherit our standard handles |
 | The desktop front end could become a route to arbitrary execution | Typed Tauri commands only, validated in the engine; no shell plugin |
 
 ## Phase 1 order

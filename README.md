@@ -10,8 +10,8 @@
 A free, local-first tool for Flutter development with Android devices. No
 account, no cloud, no telemetry.
 
-**Early development.** Pairing and connecting have only been tested against a
-simulated phone so far. These commands exist:
+**Early development.** Wireless pairing and connecting work on Windows 11 with a
+Samsung phone on Android 17. Other phones, USB and Linux still need testing.
 
 | Command | What it does |
 |---|---|
@@ -20,6 +20,7 @@ simulated phone so far. These commands exist:
 | `flutterlink pair [ip:port] [--code N]` | Pairs with an Android 11+ phone over Wi-Fi, connects and remembers it |
 | `flutterlink connect [ip:port]` | Reconnects the last used phone, or connects to an address |
 | `flutterlink disconnect [serial]` | Disconnects a Wi-Fi device |
+| `flutterlink restart-adb` | Restarts the ADB server when a phone on the network is not found |
 
 All commands accept `--json`. Errors go to stderr and exit with a non-zero code.
 `doctor` exits with 1 when a required tool is missing.
