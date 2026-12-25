@@ -372,6 +372,11 @@ flutterlink doctor</pre>
         <p>No. Pair once, then use <code>flutterlink connect</code>, or go straight to <code>flutterlink run</code>. Pair again only if the phone no longer lists your computer under Paired devices.</p>
       </details>
       <details>
+        <summary>My phone is already paired, but it asks for a pairing code. What do I do?</summary>
+        <p>You ran <code>flutterlink pair</code>, which always needs a code. Press Ctrl+C and run <code>flutterlink connect</code> instead. It looks for the last phone you used and needs no code.</p>
+        <p>You can also give it the IP address and port from the main Wireless debugging screen: <code>flutterlink connect 192.168.1.20:41235</code>. Do not use the port from the pairing window, because it only works for pairing.</p>
+      </details>
+      <details>
         <summary>FlutterLink cannot find my phone. What can I do?</summary>
         <ol>
           <li>Check that Wireless debugging is on and the screen is unlocked.</li>
@@ -382,6 +387,10 @@ flutterlink doctor</pre>
       </details>
 
       <h3>Projects and running</h3>
+      <details>
+        <summary>How do I see or change the active project?</summary>
+        <p>Run <code>flutterlink projects</code>. The active project has a <code>*</code> beside its number, and it is the one <code>flutterlink run</code> starts. To change it, use a number or name from the list, such as <code>flutterlink project 2</code>. Your choice is remembered.</p>
+      </details>
       <details>
         <summary>Two of my projects have the same name. How do I choose one?</summary>
         <p>Run <code>flutterlink projects</code> and use the number in front of it, as in <code>flutterlink project 12</code>. The full folder in quotes also works.</p>
