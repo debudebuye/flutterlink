@@ -236,11 +236,27 @@ Android 14 (API 34)</pre>
     <div class="tabs" id="tabs">
       <div class="panel" data-tab="Windows" id="windows">
         <h3>Windows 10 or 11, 64-bit</h3>
+        <p>Open PowerShell from the Start menu, paste this and press Enter:</p>
         <pre class="copy" tabindex="0">curl.exe -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip
 tar -xf flutterlink-windows-x64.zip
 cd flutterlink-windows-x64
 .\flutterlink doctor</pre>
-        <p>Or <a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">download the zip</a> and extract it. The program is not code-signed yet, so Windows may show a warning.</p>
+        <h3 class="alternative">If you downloaded the zip instead</h3>
+        <ol>
+          <li><a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">Download the zip</a>, right-click it and choose Extract All.</li>
+          <li>Open the extracted folder until you see <code>flutterlink.exe</code>. Do not double-click it, because it is used from a terminal.</li>
+          <li>Click the address bar at the top of the window, type <code>powershell</code> and press Enter.</li>
+          <li>Type <code>.\flutterlink doctor</code> and press Enter.</li>
+        </ol>
+        <p>The program is not code-signed yet, so Windows may show a warning.</p>
+      </div>
+      <div class="panel" data-tab="macOS" id="macos">
+        <h3>macOS, Apple Silicon and Intel (experimental)</h3>
+        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz
+tar -xzf flutterlink-macos.tar.gz
+cd flutterlink-macos
+./flutterlink doctor</pre>
+        <p>The tests pass on macOS, but nobody has reported using it with a phone yet. If you <a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz">download it</a> with a browser instead, macOS may block it because it is not notarized by Apple. To allow it, run <code>xattr -d com.apple.quarantine flutterlink</code> in its folder.</p>
       </div>
       <div class="panel" data-tab="Linux" id="linux">
         <h3>Linux, 64-bit</h3>
@@ -299,7 +315,7 @@ flutterlink doctor</pre>
   <section class="wrap status" aria-labelledby="status">
     <div class="head">
       <h2 id="status">Where the project stands</h2>
-      <p>FlutterLink is in early development. Automated tests run on Windows and Linux for every change.</p>
+      <p>FlutterLink is in early development. Automated tests run on Windows, macOS and Linux for every change.</p>
     </div>
     <div class="columns">
       <div>
@@ -308,7 +324,7 @@ flutterlink doctor</pre>
       </div>
       <div>
         <h3>Needs your testing</h3>
-        <p>Other phones, USB connections, Windows 10 and real phones on Linux. If something fails, <a href="https://github.com/debudebuye/flutterlink/issues">open an issue</a>.</p>
+        <p>Other phones, USB connections, Windows 10, and real phones on macOS and Linux. If something fails, <a href="https://github.com/debudebuye/flutterlink/issues">open an issue</a>.</p>
       </div>
       <div>
         <h3>Planned</h3>
@@ -326,7 +342,7 @@ flutterlink doctor</pre>
       <h3>Getting started</h3>
       <details open>
         <summary>What do I need to use it?</summary>
-        <p>A 64-bit Windows or Linux computer, an Android phone and ADB, which comes with Android Studio. To run apps you also need the Flutter SDK. <code>flutterlink doctor</code> checks all of this and tells you what is missing.</p>
+        <p>A Mac, or a 64-bit Windows or Linux computer, an Android phone and ADB, which comes with Android Studio. To run apps you also need the Flutter SDK. <code>flutterlink doctor</code> checks all of this and tells you what is missing.</p>
       </details>
       <details>
         <summary>Do I need Rust?</summary>
@@ -341,8 +357,13 @@ flutterlink doctor</pre>
         <p>Wi-Fi pairing needs Android 11 or newer. So far it has been tested with one Samsung phone on Android 17, so reports about other phones are welcome. iPhones are not supported.</p>
       </details>
       <details>
-        <summary>Is there a macOS version?</summary>
-        <p>There is no download for macOS, and it has not been tested there.</p>
+        <summary>Does it work on a Mac?</summary>
+        <p>There is an experimental version for Apple Silicon and Intel Macs. Its automated tests pass, but it still needs people to try it with real phones. It connects to Android phones only, not iPhones.</p>
+      </details>
+
+      <details>
+        <summary>I double-clicked flutterlink.exe and the window closed. Is it broken?</summary>
+        <p>No. FlutterLink has no window of its own: you type its commands in a terminal. In the folder with <code>flutterlink.exe</code>, click the address bar, type <code>powershell</code> and press Enter. Then type <code>.\flutterlink doctor</code>. From version 0.3.0, a double-click shows these steps and keeps the window open.</p>
       </details>
 
       <h3>Connecting</h3>
@@ -380,12 +401,12 @@ flutterlink doctor</pre>
         <p>FlutterLink has no account, no telemetry and no server. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
       </details>
       <details>
-        <summary>Why does Windows show a warning?</summary>
-        <p>The program is not code-signed yet, so Windows does not recognise the publisher. You can compare your download with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>, or build it from source.</p>
+        <summary>Why does Windows or macOS show a warning?</summary>
+        <p>The program is not signed by a registered publisher yet, so neither system recognises it. You can compare your download with <code>SHA256SUMS.txt</code> on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>, or build it from source.</p>
       </details>
       <details>
         <summary>How do I update or remove it?</summary>
-        <p>To update, replace the program with the one from the latest release. To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows or <code>~/.config/flutterlink</code> on Linux.</p>
+        <p>To update, replace the program with the one from the latest release. To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
       </details>
     </div>
   </section>

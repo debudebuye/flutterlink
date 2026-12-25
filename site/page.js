@@ -1,8 +1,11 @@
 // Install tabs, copy buttons and a download link for the visitor's system.
 // Without JavaScript every install panel is simply shown.
 (() => {
-  const linux = /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent);
-  const windows = /Windows/.test(navigator.userAgent);
+  const agent = navigator.userAgent;
+  const system = /Windows/.test(agent) ? "Windows"
+    : /Macintosh/.test(agent) ? "macOS"
+    : /Linux/.test(agent) && !/Android/.test(agent) ? "Linux"
+    : null;
   const tabs = document.getElementById("tabs");
   const panels = [...tabs.querySelectorAll(".panel")];
 
@@ -37,12 +40,13 @@
   });
   tabs.classList.add("ready");
   tabs.prepend(list);
-  select(linux ? 1 : 0);
+  const own = panels.findIndex((panel) => panel.dataset.tab === system);
+  select(Math.max(own, 0));
 
-  if (windows || linux) {
+  if (own >= 0) {
     const download = document.getElementById("download");
-    download.href = panels[linux ? 1 : 0].querySelector("a").href;
-    download.textContent = `Download for ${linux ? "Linux" : "Windows"}`;
+    download.href = panels[own].querySelector("a").href;
+    download.textContent = `Download for ${system}`;
   }
 
   for (const block of document.querySelectorAll("pre.copy")) {
