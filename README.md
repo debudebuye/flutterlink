@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="FlutterLink: run Flutter on your phone, from any folder, without a cable" width="100%">
+  <img src="docs/assets/banner.png" alt="FlutterLink: run Flutter on your phone, from any folder, over USB or Wi-Fi" width="100%">
 </p>
 
 [![CI](https://github.com/debudebuye/flutterlink/actions/workflows/ci.yml/badge.svg)](https://github.com/debudebuye/flutterlink/actions/workflows/ci.yml)
@@ -7,7 +7,7 @@
 
 # FlutterLink
 
-Run any Flutter project on your Android phone over Wi-Fi, from any folder in your
+Run any Flutter project on your Android phone over USB or Wi-Fi, from any folder in your
 terminal. Free and local-first: no account, no cloud, no telemetry.
 
 **[Website and live demo](https://debudebuye.github.io/flutterlink/)** · **[Documentation](https://debudebuye.github.io/flutterlink/docs.html)**
