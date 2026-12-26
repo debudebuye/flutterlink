@@ -42,6 +42,25 @@ See [docs/architecture.md](docs/architecture.md).
 You need [ADB](https://developer.android.com/tools/releases/platform-tools), which
 Android Studio includes. You do not need Rust.
 
+On Windows 10 or 11, paste this into PowerShell:
+
+```powershell
+irm https://debudebuye.github.io/flutterlink/install.ps1 | iex
+```
+
+On macOS or 64-bit Linux, paste this into a terminal, then open a new one:
+
+```bash
+curl -fsSL https://debudebuye.github.io/flutterlink/install.sh | sh
+```
+
+This downloads the latest release, compares its checksum and adds `flutterlink` to your
+PATH, so it works from any folder. It needs no administrator rights. You can read
+[install.ps1](site/install.ps1) and [install.sh](site/install.sh) first. Then check your
+tools with `flutterlink doctor`.
+
+### By hand
+
 | System | Download |
 |---|---|
 | Windows 10/11, 64-bit | [flutterlink-windows-x64.zip](https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip) |

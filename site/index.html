@@ -123,52 +123,54 @@ Pairing code shown on 192.168.1.20:37251: 482915
   <section class="wrap install" aria-labelledby="install">
     <div class="head">
       <h2 id="install">Download FlutterLink</h2>
-      <p>One small program, with no installer and no account. You need ADB, which comes with Android Studio, and the Flutter SDK to run apps. You do not need Rust.</p>
+      <p>One small program, one command to install it, and no account. You need ADB, which comes with Android Studio, and the Flutter SDK to run apps. You do not need Rust.</p>
     </div>
     <div class="tabs" id="tabs">
       <div class="panel" data-tab="Windows" id="windows">
-        <p class="get"><a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">Download for Windows</a> <span>Windows 10 or 11, 64-bit</span></p>
-        <h3>Or install it from PowerShell</h3>
-        <p>Open PowerShell from the Start menu, paste this and press Enter. It downloads FlutterLink and checks your tools.</p>
-        <pre class="copy" tabindex="0">curl.exe -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip
-tar -xf flutterlink-windows-x64.zip
-cd flutterlink-windows-x64
-.\flutterlink doctor</pre>
-        <h3 class="alternative">Use it from any folder</h3>
-        <p>In the same window, add this folder to your PATH, then open a new terminal. Keep the folder where it is afterwards.</p>
-        <pre class="copy" tabindex="0">[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$PWD", "User")</pre>
-        <h3 class="alternative">If you downloaded the zip</h3>
-        <ol>
-          <li>Right-click it and choose Extract All.</li>
-          <li>Open the extracted folder until you see <code>flutterlink.exe</code>. Do not double-click it, because it is used from a terminal.</li>
-          <li>Click the address bar at the top of the window, type <code>powershell</code> and press Enter.</li>
-          <li>Type <code>.\flutterlink doctor</code> and press Enter. Then add the folder to your PATH as above.</li>
-        </ol>
+        <h3>Install with one command</h3>
+        <p>Open PowerShell from the Start menu, paste this and press Enter:</p>
+        <pre class="copy main" tabindex="0">irm https://debudebuye.github.io/flutterlink/install.ps1 | iex</pre>
+        <p>It downloads the latest version, compares its checksum and adds it to your PATH, so <code>flutterlink</code> works from any folder straight away. It needs no administrator rights. <a href="https://github.com/debudebuye/flutterlink/blob/main/site/install.ps1">Read the script</a></p>
+        <details>
+          <summary>Install it by hand instead</summary>
+          <ol>
+            <li><a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">Download the zip</a>, for 64-bit Windows 10 or 11. Right-click it and choose Extract All.</li>
+            <li>Move the extracted folder to where you want to keep it, and open it until you see <code>flutterlink.exe</code>. Do not double-click it, because it is used from a terminal.</li>
+            <li>Click the address bar at the top of the window, type <code>powershell</code> and press Enter.</li>
+            <li>Add the folder to your PATH with the command below, then open a new terminal.</li>
+          </ol>
+          <pre class="copy" tabindex="0">[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$PWD", "User")</pre>
+        </details>
         <p>The program is not code-signed yet, so Windows may show a warning. <a href="docs.html#windows">What to do about it</a></p>
       </div>
       <div class="panel" data-tab="macOS" id="macos">
-        <p class="get"><a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz">Download for macOS</a> <span>Apple Silicon and Intel</span></p>
-        <h3>Or install it from Terminal</h3>
-        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz
-tar -xzf flutterlink-macos.tar.gz
-cd flutterlink-macos
-./flutterlink doctor</pre>
-        <h3 class="alternative">Use it from any folder</h3>
-        <p>In the same window, add this folder to your PATH, then open a new terminal. Keep the folder where it is afterwards.</p>
-        <pre class="copy" tabindex="0">echo "export PATH=\"\$PATH:$PWD\"" &gt;&gt; ~/.zshrc</pre>
-        <p>Every release is tested automatically on Apple Silicon and Intel Macs. If you download it with a browser, macOS may block it because it is not notarized by Apple. To allow it, run <code>xattr -d com.apple.quarantine flutterlink</code> in its folder.</p>
+        <h3>Install with one command</h3>
+        <p>For Apple Silicon and Intel. Open Terminal, paste this and press Enter:</p>
+        <pre class="copy main" tabindex="0">curl -fsSL https://debudebuye.github.io/flutterlink/install.sh | sh</pre>
+        <p>It downloads the latest version, compares its checksum, copies it to <code>~/.local/bin</code> and adds that folder to your PATH. Open a new terminal afterwards. It needs no <code>sudo</code>. <a href="https://github.com/debudebuye/flutterlink/blob/main/site/install.sh">Read the script</a></p>
+        <details>
+          <summary>Install it by hand instead</summary>
+          <ol>
+            <li><a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz">Download the archive</a>, extract it and move the folder to where you want to keep it.</li>
+            <li>Open a terminal in that folder. If you used a browser, run <code>xattr -d com.apple.quarantine flutterlink</code>, because macOS may block programs that are not notarized by Apple.</li>
+            <li>Add the folder to your PATH with the command below, then open a new terminal.</li>
+          </ol>
+          <pre class="copy" tabindex="0">echo "export PATH=\"\$PATH:$PWD\"" &gt;&gt; ~/.zshrc</pre>
+        </details>
       </div>
       <div class="panel" data-tab="Linux" id="linux">
-        <p class="get"><a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz">Download for Linux</a> <span>64-bit, any distribution</span></p>
-        <h3>Or install it from a terminal</h3>
-        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz
-tar -xzf flutterlink-linux-x64.tar.gz
-cd flutterlink-linux-x64
-./flutterlink doctor</pre>
-        <h3 class="alternative">Use it from any folder</h3>
-        <p>In the same window, add this folder to your PATH, then open a new terminal. Keep the folder where it is afterwards. If you do not use Bash, change the file name to the one your shell reads.</p>
-        <pre class="copy" tabindex="0">echo "export PATH=\"\$PATH:$PWD\"" &gt;&gt; ~/.bashrc</pre>
-        <p>It is one static binary, so it does not depend on your distribution's libraries.</p>
+        <h3>Install with one command</h3>
+        <p>For any 64-bit x86 distribution. Open a terminal, paste this and press Enter:</p>
+        <pre class="copy main" tabindex="0">curl -fsSL https://debudebuye.github.io/flutterlink/install.sh | sh</pre>
+        <p>It downloads the latest version, compares its checksum, copies it to <code>~/.local/bin</code> and adds that folder to your PATH. Open a new terminal afterwards. It needs no <code>sudo</code>. Without curl, use <code>wget -qO- https://debudebuye.github.io/flutterlink/install.sh | sh</code>. <a href="https://github.com/debudebuye/flutterlink/blob/main/site/install.sh">Read the script</a></p>
+        <details>
+          <summary>Install it by hand instead</summary>
+          <ol>
+            <li><a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz">Download the archive</a>, extract it and move the folder to where you want to keep it.</li>
+            <li>Open a terminal in that folder and add it to your PATH with the command below, then open a new terminal. If you do not use Bash, change the file name to the one your shell reads.</li>
+          </ol>
+          <pre class="copy" tabindex="0">echo "export PATH=\"\$PATH:$PWD\"" &gt;&gt; ~/.bashrc</pre>
+        </details>
       </div>
       <div class="panel" data-tab="From source" id="source">
         <h3>From source, with Rust 1.88 or newer</h3>
@@ -179,7 +181,7 @@ flutterlink doctor</pre>
         <p>On Windows with Rust's GNU toolchain, read the <a href="https://github.com/debudebuye/flutterlink#build-from-source">build notes</a> first.</p>
       </div>
     </div>
-    <p class="after-tabs">Next, <a href="docs.html#start">connect your phone and run an app</a>. <a href="https://github.com/debudebuye/flutterlink/releases/latest">Release notes and checksums</a></p>
+    <p class="after-tabs">Then check your tools with <code>flutterlink doctor</code> and <a href="docs.html#start">connect your phone and run an app</a>. <a href="https://github.com/debudebuye/flutterlink/releases/latest">Release notes and checksums</a></p>
   </section>
 
   <section class="wrap" aria-labelledby="how">
@@ -516,8 +518,8 @@ Android 14 (API 34)</pre>
       <details>
         <summary>How do I update or remove it?</summary>
         <p>From version 0.4.0, run <code>flutterlink update</code>. It downloads the latest version from GitHub, compares its checksum and replaces the program. Your saved phones and projects stay. Use <code>flutterlink update --check</code> to only look for a new version.</p>
-        <p>Older versions have no update command. <a href="#install">Download the latest version</a> and replace the program once.</p>
-        <p>To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
+        <p>Older versions have no update command. <a href="#install">Install it again</a> once instead.</p>
+        <p>To remove it, delete the program and its settings. The install command puts the program in <code>%LOCALAPPDATA%\Programs\FlutterLink</code> on Windows and at <code>~/.local/bin/flutterlink</code> on macOS and Linux; <code>flutterlink version</code> shows where yours is. The settings are in <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
       </details>
     </div>
   </section>

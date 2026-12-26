@@ -1,4 +1,4 @@
-// Install tabs and a download link for the visitor's system.
+// Install tabs and an install button for the visitor's system.
 // Without JavaScript every install panel is simply shown.
 (() => {
   const agent = navigator.userAgent;
@@ -45,8 +45,7 @@
 
   if (own >= 0) {
     const download = document.getElementById("download");
-    download.href = panels[own].querySelector("a").href;
-    download.textContent = `Download for ${system}`;
+    download.textContent = `Install on ${system}`;
   }
 
   // Without an answer the plain link to the release page stays.

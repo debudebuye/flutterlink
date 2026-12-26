@@ -80,7 +80,7 @@
     <p class="lead">Connect an Android phone, choose a Flutter project and run it from any folder.</p>
 
     <h2 id="start">Quick start</h2>
-    <p>You need ADB, which comes with Android Studio, and the Flutter SDK. <a href="./#install">Install FlutterLink</a> and add its folder to your PATH, then check your tools:</p>
+    <p>You need ADB, which comes with Android Studio, and the Flutter SDK. <a href="./#install">Install FlutterLink</a> with one command, then check your tools:</p>
     <pre class="copy" tabindex="0">flutterlink doctor</pre>
     <p>Connect a phone over <a href="#wifi">Wi-Fi</a> or <a href="#usb">USB</a>. Then list your projects, choose one and run it:</p>
     <pre tabindex="0">flutterlink projects
@@ -391,7 +391,7 @@ flutterlink stop [app]</pre>
     <h2 id="windows">Windows security warnings</h2>
     <p>FlutterLink is not code-signed yet, so Windows does not recognise its publisher. A warning does not mean that something was found, but check the download before you allow it.</p>
     <h3>1. Check the download</h3>
-    <p>In PowerShell, in the folder with the zip:</p>
+    <p>The install command compares the checksum for you. If you downloaded the zip yourself, open PowerShell in its folder:</p>
     <pre class="copy" tabindex="0">Get-FileHash .\flutterlink-windows-x64.zip</pre>
     <p>Compare the result with the line for that file in <code>SHA256SUMS.txt</code> on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>. Capital and small letters do not matter. If it differs, delete the file and download it again from there.</p>
     <h3>2. Find your warning</h3>
@@ -406,7 +406,7 @@ flutterlink stop [app]</pre>
       </tbody>
     </table></div>
     <h3>"flutterlink is not recognized"</h3>
-    <p>This is not a security warning. PowerShell does not run programs from the current folder by name alone. Type <code>.\flutterlink</code>, or add the folder to your PATH and open a new terminal.</p>
+    <p>This is not a security warning. PowerShell does not run programs from the current folder by name alone. Open a new terminal first. If that does not help, use the <a href="./#install">install command</a>, which adds FlutterLink to your PATH, or type <code>.\flutterlink</code> in its folder.</p>
 
     <h2 id="help">More help</h2>
     <p>Still stuck? <a href="https://github.com/debudebuye/flutterlink/issues">Open an issue</a> or read the <a href="./#faq">questions and answers</a>.</p>

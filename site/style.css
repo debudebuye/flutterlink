@@ -148,9 +148,10 @@ main > section + section { margin-top: clamp(5rem, 10vw, 8.5rem); }
 .panel li + li { margin-top: .4rem; }
 .after-tabs { margin-top: 1.1rem; font-size: .9375rem; color: var(--soft); }
 .install .tabs { border-color: var(--accent); }
-.get { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
-.panel > .get { margin: .3rem 0 1.75rem; }
-.get .button { padding: .85rem 1.6rem; font-size: 1.0625rem; }
+.panel .main { font-size: .9375rem; font-weight: 550; }
+.panel details { margin-top: 1.25rem; }
+.panel summary { font-size: .9375rem; font-weight: 500; cursor: pointer; }
+.panel summary:hover { color: var(--accent); }
 .compare table { min-width: 46rem; }
 .compare :is(th, td):nth-child(2) { color: var(--ink); }
 .fit { margin-top: 2.5rem; }

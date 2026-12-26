@@ -1,0 +1,58 @@
+name: Install scripts
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/install.*", ".github/workflows/install.yml"]
+  pull_request:
+    paths: ["site/install.*", ".github/workflows/install.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, shell: bash, file: .bashrc }
+          - { os: macos-latest, shell: zsh, file: .zshrc }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    env:
+      SHELL_NAME: ${{ matrix.shell }}
+      FILE: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@v7
+      # Twice, because running it again is how people may update.
+      - name: Install twice in an empty home folder
+        run: |
+          export HOME="$RUNNER_TEMP/new home" SHELL="/bin/$SHELL_NAME" PATH=/usr/bin:/bin
+          mkdir "$HOME"
+          sh < site/install.sh
+          sh < site/install.sh
+          test "$(grep -c 'export PATH' "$HOME/$FILE")" = 1
+          . "$HOME/$FILE"
+          cd /
+          flutterlink --version
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install twice
+        run: |
+          $before = [Environment]::GetEnvironmentVariable('Path', 'User')
+          foreach ($i in 1, 2) { Get-Content -Raw site/install.ps1 | Invoke-Expression }
+          $folder = "$env:LOCALAPPDATA\Programs\FlutterLink"
+          $after = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (@($after -split ';' | Where-Object { $_ -eq $folder }).Count -ne 1) { throw "PATH is wrong: $after" }
+          if ($before -and -not $after.EndsWith($before.TrimEnd(';'))) { throw "PATH lost entries: $after" }
+          Set-Location \
+          flutterlink --version
