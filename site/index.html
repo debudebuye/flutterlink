@@ -16,6 +16,7 @@
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="copy.js" defer></script>
 <script src="page.js" defer></script>
 <script src="demo.js" defer></script>
 </head>
@@ -28,6 +29,7 @@
       <a href="#features">Features</a>
       <a href="#commands">Commands</a>
       <a href="#install">Install</a>
+      <a href="docs.html">Docs</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="tools">
@@ -132,6 +134,30 @@ Pairing code shown on 192.168.1.20:37251: 482915
       <li>
         <h3>Run and edit</h3>
         <p><code>flutterlink run</code> builds the app and opens it on the phone. Save a change, then reload to see it there.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap" aria-labelledby="usb">
+    <div class="head">
+      <h2 id="usb">Use a USB cable</h2>
+      <p>No Wi-Fi, or a network that keeps devices apart? Plug the phone in instead. You do not need <code>pair</code> or <code>connect</code>.</p>
+    </div>
+    <ol class="columns steps">
+      <li>
+        <h3>Turn on USB debugging</h3>
+        <p>In the phone's Settings, open About phone and tap Build number seven times. On Samsung phones it is under Software information.</p>
+        <p>Then open Developer options and turn on USB debugging.</p>
+      </li>
+      <li>
+        <h3>Plug it in</h3>
+        <p>Unlock the phone, connect a cable that carries data and accept the "Allow USB debugging" prompt.</p>
+        <p><code>flutterlink devices</code> should list the phone with the connection <code>USB</code> and the state <code>ready</code>.</p>
+      </li>
+      <li>
+        <h3>Run your app</h3>
+        <p>Choose a project as usual, then type <code>flutterlink run</code>.</p>
+        <p>If several devices are ready, copy the serial from the list: <code>flutterlink run --device R58M123ABC</code>.</p>
       </li>
     </ol>
   </section>
@@ -285,7 +311,7 @@ flutterlink doctor</pre>
   <section class="wrap reference" aria-labelledby="commands">
     <div class="head">
       <h2 id="commands">Commands</h2>
-      <p>Add <code>--help</code> to any of them for its options.</p>
+      <p>Add <code>--help</code> to any of them for its options, or read the <a href="docs.html">documentation</a>.</p>
     </div>
     <div class="groups">
       <h3>Phones</h3>
@@ -326,11 +352,11 @@ flutterlink doctor</pre>
     <div class="columns">
       <div>
         <h3>Tested on a real phone</h3>
-        <p>Pairing, connecting, running, hot reload, restart and stop, on Windows 11 with a real Android phone.</p>
+        <p>Pairing, connecting, running, hot reload, restart and stop, on Windows 11 with a real Android phone. Running over USB works too.</p>
       </div>
       <div>
         <h3>Needs your testing</h3>
-        <p>Other phones, USB connections, Windows 10, and real phones on macOS and Linux. If something fails, <a href="https://github.com/debudebuye/flutterlink/issues">open an issue</a>.</p>
+        <p>Other phones, Windows 10, and real phones on macOS and Linux. If something fails, <a href="https://github.com/debudebuye/flutterlink/issues">open an issue</a>.</p>
       </div>
       <div>
         <h3>Planned</h3>
@@ -389,6 +415,20 @@ flutterlink doctor</pre>
           <li>Check that the phone and computer use the same Wi-Fi. Guest, school and office networks often keep devices apart.</li>
           <li>Pass the address from the main Wireless debugging screen: <code>flutterlink connect 192.168.1.20:41235</code>. The pairing window shows a different port.</li>
           <li>Run <code>flutterlink restart-adb</code>. This disconnects other wireless devices too.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>Can I use a USB cable instead of Wi-Fi?</summary>
+        <p>Yes. Turn on USB debugging, plug the phone in and type <code>flutterlink run</code>. There is nothing to pair. See <a href="#usb">Use a USB cable</a>.</p>
+      </details>
+      <details>
+        <summary>My phone is plugged in, but it is missing or not ready. What can I do?</summary>
+        <p>Run <code>flutterlink devices</code> and look at the state:</p>
+        <ol>
+          <li><strong>Not listed:</strong> check that USB debugging is on, and try another cable or port. Some cables only charge. On Windows, the phone may need its maker's USB driver.</li>
+          <li><strong>unauthorized:</strong> unlock the phone and accept the debugging prompt.</li>
+          <li><strong>offline:</strong> unplug the phone and plug it in again, or turn USB debugging off and on.</li>
+          <li><strong>no permission</strong> (Linux): add udev rules for the phone. On Ubuntu, install <code>android-sdk-platform-tools-common</code>.</li>
         </ol>
       </details>
 

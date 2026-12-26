@@ -10,10 +10,10 @@
 Run any Flutter project on your Android phone over Wi-Fi, from any folder in your
 terminal. Free and local-first: no account, no cloud, no telemetry.
 
-**[Website and live demo](https://debudebuye.github.io/flutterlink/)**
+**[Website and live demo](https://debudebuye.github.io/flutterlink/)** · **[Documentation](https://debudebuye.github.io/flutterlink/docs.html)**
 
 **Early development.** Wireless pairing, connecting and running apps work on Windows 11 with a
-real Android phone. Other phones, USB, Linux and macOS still need testing.
+real Android phone, and so does running over USB. Other phones, Linux and macOS still need testing.
 
 | Command | What it does |
 |---|---|

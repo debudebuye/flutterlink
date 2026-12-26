@@ -168,6 +168,27 @@ main > section + section { margin-top: clamp(5rem, 10vw, 8.5rem); }
 .faq details > p, .faq ol { max-width: 42rem; margin: 0; padding-bottom: 1.2rem; font-size: .9375rem; color: var(--soft); }
 .faq ol { padding-left: 1.25rem; }
 .faq li + li { margin-top: .4rem; }
+.docs { display: grid; grid-template-columns: 13rem minmax(0, 46rem); gap: 2rem 5rem; align-items: start; padding-top: 3rem; }
+.contents { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; scrollbar-width: thin; flex-direction: column; gap: 0; }
+.contents h2 { margin: 1.4rem 0 .3rem; font-size: .875rem; line-height: 1.5; letter-spacing: 0; }
+.contents h2:first-child { margin-top: 0; }
+.contents a { padding-block: .2rem; }
+nav [aria-current] { color: var(--ink); }
+.docs h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); }
+.docs main h2 { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: 1.75rem; }
+.docs main h3 { margin-top: 2.5rem; font-size: 1.1875rem; }
+.docs main p:not(.lead), .docs main ol { margin: 1rem 0 0; color: var(--soft); }
+.docs main ol { padding-left: 1.25rem; }
+.docs main li + li { margin-top: .4rem; }
+.docs main strong { color: var(--ink); font-weight: 600; }
+.docs main pre { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 8px; background: var(--panel); }
+.docs main .note { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 8px; }
+.table { margin-top: 1rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+th, td { padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-weight: 600; }
+td { color: var(--soft); }
+td:first-child { color: var(--ink); white-space: nowrap; }
 footer { margin-top: clamp(5rem, 10vw, 8.5rem); padding-block: 2.25rem 3.5rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--soft); }
 footer p + p { margin-top: 1rem; max-width: 46rem; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; }
@@ -201,3 +222,8 @@ footer p + p { margin-top: 1rem; max-width: 46rem; }
   .groups dl div { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (max-width: 66rem) {
+  .docs { grid-template-columns: minmax(0, 1fr); }
+  .contents { position: static; order: 0; max-height: none; flex-flow: row wrap; justify-content: flex-start; gap: .1rem 1.1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .contents h2 { flex-basis: 100%; margin-top: .8rem; }
+}

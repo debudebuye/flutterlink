@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlutterLink documentation</title>
+<meta name="description" content="How to install FlutterLink, connect an Android phone over Wi-Fi or USB, run Flutter apps, and use every command, setting and JSON output.">
+<meta property="og:title" content="FlutterLink documentation">
+<meta property="og:description" content="Guides and a full command reference for FlutterLink.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://debudebuye.github.io/flutterlink/docs.html">
+<meta property="og:image" content="https://debudebuye.github.io/flutterlink/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://debudebuye.github.io/flutterlink/docs.html">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+<script src="copy.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="icon.svg" alt="" width="26" height="26">FlutterLink</a>
+    <nav aria-label="Main">
+      <a href="./#features">Features</a>
+      <a href="./#install">Install</a>
+      <a href="docs.html" aria-current="page">Docs</a>
+      <a href="./#faq">FAQ</a>
+    </nav>
+    <div class="tools">
+      <a class="icon" href="https://github.com/debudebuye/flutterlink" aria-label="FlutterLink on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <button class="icon" id="theme" type="button" hidden>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap docs">
+  <nav class="contents" aria-label="Documentation">
+    <h2>Guide</h2>
+    <a href="#start">Quick start</a>
+    <a href="#wifi">Connect over Wi-Fi</a>
+    <a href="#usb">Connect over USB</a>
+    <a href="#projects">Projects</a>
+    <a href="#running">Run and reload</a>
+    <h2>Commands</h2>
+    <a href="#doctor">doctor</a>
+    <a href="#devices">devices</a>
+    <a href="#pair">pair</a>
+    <a href="#connect">connect</a>
+    <a href="#disconnect">disconnect</a>
+    <a href="#restart-adb">restart-adb</a>
+    <a href="#projects-command">projects</a>
+    <a href="#project">project</a>
+    <a href="#run">run</a>
+    <a href="#control">reload, restart, stop</a>
+    <a href="#version">version</a>
+    <a href="#update">update</a>
+    <h2>Reference</h2>
+    <a href="#settings">Settings</a>
+    <a href="#json">JSON output</a>
+    <a href="#exit-codes">Exit codes</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+  </nav>
+
+  <main id="main">
+    <h1>Documentation</h1>
+    <p class="lead">Connect an Android phone, choose a Flutter project and run it from any folder.</p>
+
+    <h2 id="start">Quick start</h2>
+    <p>You need ADB, which comes with Android Studio, and the Flutter SDK. <a href="./#install">Install FlutterLink</a> and add its folder to your PATH, then check your tools:</p>
+    <pre class="copy" tabindex="0">flutterlink doctor</pre>
+    <p>Connect a phone over <a href="#wifi">Wi-Fi</a> or <a href="#usb">USB</a>. Then list your projects, choose one and run it:</p>
+    <pre tabindex="0">flutterlink projects
+flutterlink project shop_app
+flutterlink run</pre>
+
+    <h2 id="wifi">Connect over Wi-Fi</h2>
+    <p>This needs Android 11 or newer, with the phone and computer on the same network.</p>
+    <ol>
+      <li>On the phone, open Developer options and turn on Wireless debugging. If you do not see Developer options, <a href="#usb">turn them on first</a>.</li>
+      <li>Open Wireless debugging, choose "Pair device with pairing code" and keep that screen open.</li>
+      <li>Run <code>flutterlink pair</code> and type the six digits.</li>
+    </ol>
+    <p>You pair once. After that, use <code>flutterlink connect</code>, or go straight to <code>flutterlink run</code>: when no device is ready, it reconnects the phone you used last.</p>
+    <p class="note"><strong>Two different ports.</strong> The pairing screen and the main Wireless debugging screen show different ports. <code>pair</code> takes the first and <code>connect</code> takes the second.</p>
+
+    <h2 id="usb">Connect over USB</h2>
+    <ol>
+      <li>In the phone's Settings, open About phone and tap Build number seven times. On Samsung phones it is under Software information. This turns on Developer options.</li>
+      <li>Open Developer options and turn on USB debugging.</li>
+      <li>Plug the phone in, unlock it and accept the debugging prompt.</li>
+      <li>Run <code>flutterlink devices</code> and check that the phone is <code>ready</code>.</li>
+    </ol>
+    <p>You do not need <code>pair</code> or <code>connect</code> with a cable.</p>
+
+    <h2 id="projects">Projects</h2>
+    <p>The first time you run <code>flutterlink projects</code>, it searches your user folder for Flutter apps. Later it uses the saved list. Use <code>--scan</code> to search again, or <code>flutterlink project add</code> for a folder somewhere else.</p>
+    <p>An app needs a <code>pubspec.yaml</code> that depends on Flutter and a <code>lib/main.dart</code>, so packages are left out.</p>
+    <p><code>flutterlink run</code> chooses the project in this order:</p>
+    <ol>
+      <li>the one given with <code>--project</code></li>
+      <li>the app in the current folder</li>
+      <li>the active project, marked with <code>*</code> in the list</li>
+    </ol>
+
+    <h2 id="running">Run and reload</h2>
+    <p>While <code>flutterlink run</code> is open, these keys work without Enter:</p>
+    <div class="table"><table>
+      <thead><tr><th>Key</th><th>Action</th></tr></thead>
+      <tbody>
+        <tr><td><kbd>r</kbd></td><td>Hot reload: shows your changes and keeps the app's state</td></tr>
+        <tr><td><kbd>R</kbd></td><td>Hot restart: starts the app again with fresh state</td></tr>
+        <tr><td><kbd>q</kbd> or <kbd>Ctrl</kbd>+<kbd>C</kbd></td><td>Stop the app</td></tr>
+      </tbody>
+    </table></div>
+    <p>From another terminal, a script or an editor task, use <a href="#control"><code>reload</code>, <code>restart</code> and <code>stop</code></a>.</p>
+    <p class="note"><strong>App data.</strong> A debug version is installed. If the phone has the same app from the Play Store, Flutter may have to uninstall that one first, and its data goes with it.</p>
+
+    <h2 id="commands">Commands</h2>
+    <p>Every command accepts <code>--json</code> and <code>--help</code>. Parts in square brackets are optional.</p>
+
+    <h3 id="doctor">doctor</h3>
+    <pre tabindex="0">flutterlink doctor</pre>
+    <p>Checks Flutter, the Android SDK, ADB and connected devices, and says what to do about each problem. It exits with 1 when a required tool is missing.</p>
+
+    <h3 id="devices">devices</h3>
+    <pre tabindex="0">flutterlink devices</pre>
+    <p>Lists devices with their Android version, connection, state and serial.</p>
+    <pre tabindex="0"><b>DEVICE          ANDROID      CONNECTION  STATE  SERIAL</b>
+Google Pixel 7  14 (API 34)  USB         ready  R58M123ABC</pre>
+    <div class="table"><table>
+      <thead><tr><th>State</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td><code>ready</code></td><td>Nothing, you can run apps on it</td></tr>
+        <tr><td><code>unauthorized</code></td><td>Unlock the phone and accept the debugging prompt</td></tr>
+        <tr><td><code>offline</code></td><td>Reconnect the phone, or turn debugging off and on</td></tr>
+        <tr><td><code>no permission</code></td><td>On Linux, add udev rules. On Ubuntu, install <code>android-sdk-platform-tools-common</code></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="pair">pair</h3>
+    <pre tabindex="0">flutterlink pair [ip:port] [--code N]</pre>
+    <p>Pairs with a phone over Wi-Fi, connects to it and remembers it.</p>
+    <div class="table"><table>
+      <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>ip:port</code></td><td>Address on the pairing screen. Found automatically when left out</td></tr>
+        <tr><td><code>--code</code></td><td>The six-digit code. Asked for when left out, and never saved</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="connect">connect</h3>
+    <pre tabindex="0">flutterlink connect [ip:port]</pre>
+    <p>Connects to a paired phone. Without an address, it finds the phone you used last. The address is the one on the main Wireless debugging screen.</p>
+
+    <h3 id="disconnect">disconnect</h3>
+    <pre tabindex="0">flutterlink disconnect [serial]</pre>
+    <p>Disconnects a Wi-Fi device. The serial is needed only when several are connected.</p>
+
+    <h3 id="restart-adb">restart-adb</h3>
+    <pre tabindex="0">flutterlink restart-adb</pre>
+    <p>Restarts the ADB server when phones on the network are not found. This drops all wireless connections, including those of other tools.</p>
+
+    <h3 id="projects-command">projects</h3>
+    <pre tabindex="0">flutterlink projects [--scan]</pre>
+    <p>Lists your Flutter apps, most recently edited first. <code>--scan</code> searches for new ones.</p>
+
+    <h3 id="project">project</h3>
+    <pre tabindex="0">flutterlink project &lt;number, name or folder&gt;
+flutterlink project add [folder]</pre>
+    <p>The first form chooses the active project; <code>project select</code> does the same. The second adds an app, using the current folder when none is given. If two projects share a name, use the number or the folder.</p>
+
+    <h3 id="run">run</h3>
+    <pre tabindex="0">flutterlink run [--project P] [--device D]</pre>
+    <p>Builds the app, opens it on the phone and shows its output.</p>
+    <div class="table"><table>
+      <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>-p</code>, <code>--project</code></td><td>Number, name or folder of the project</td></tr>
+        <tr><td><code>-d</code>, <code>--device</code></td><td>Serial from <code>flutterlink devices</code>. Needed when several devices are ready</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 id="control">reload, restart, stop</h3>
+    <pre tabindex="0">flutterlink reload [app]
+flutterlink restart [app]
+flutterlink stop [app]</pre>
+    <p>Control an app that <code>flutterlink run</code> started in another terminal. <code>app</code> is a project name or device serial, needed only when several apps run. Apps started by other tools are not visible here.</p>
+
+    <h3 id="version">version</h3>
+    <pre tabindex="0">flutterlink version</pre>
+    <p>Shows the installed version and where the program is.</p>
+
+    <h3 id="update">update</h3>
+    <pre tabindex="0">flutterlink update [--check]</pre>
+    <p>Downloads the latest version from GitHub, compares its checksum and replaces the program. <code>--check</code> only says whether there is a newer one.</p>
+
+    <h2 id="settings">Settings</h2>
+    <p>Tools are found automatically. To use another path, create <code>settings.json</code> in the settings folder:</p>
+    <div class="table"><table>
+      <thead><tr><th>System</th><th>Folder</th></tr></thead>
+      <tbody>
+        <tr><td>Windows</td><td><code>%APPDATA%\FlutterLink</code></td></tr>
+        <tr><td>macOS</td><td><code>~/Library/Application Support/FlutterLink</code></td></tr>
+        <tr><td>Linux</td><td><code>$XDG_CONFIG_HOME/flutterlink</code> or <code>~/.config/flutterlink</code></td></tr>
+      </tbody>
+    </table></div>
+    <pre class="copy" tabindex="0">{
+  "flutter_sdk": "C:\\flutter",
+  "android_sdk": null,
+  "adb": null
+}</pre>
+    <p><code>null</code> means find it automatically. The same folder holds your saved phones and projects. Set the environment variable <code>FLUTTERLINK_CONFIG_DIR</code> to a full path to use another folder.</p>
+
+    <h2 id="json">JSON output</h2>
+    <p>With <code>--json</code>, results go to stdout as JSON. Status messages and errors are plain text on stderr.</p>
+    <pre tabindex="0"><b class="p">$</b> flutterlink devices --json
+[
+  {
+    "serial": "R58M123ABC",
+    "state": "online",
+    "connection": "usb",
+    "manufacturer": "Google",
+    "model": "Pixel 7",
+    "android_version": "14",
+    "api_level": 34
+  }
+]</pre>
+    <p><code>connection</code> is <code>usb</code>, <code>wifi</code> or <code>emulator</code>. A device that is <code>ready</code> in the table has the state <code>online</code> here.</p>
+    <p><code>flutterlink run --json</code> prints one event per line while the app runs:</p>
+    <pre tabindex="0">{"event":"progress","message":"..."}
+{"event":"started"}
+{"event":"log","text":"Hello","error":false}
+{"event":"action_done","action":"reload","milliseconds":2175,"error":null}
+{"event":"ended","reason":"stopped"}</pre>
+    <p>The last <code>reason</code> is <code>stopped</code> when you stopped the app, or <code>app_ended</code> when it closed or the device disconnected. The keys <kbd>r</kbd>, <kbd>R</kbd> and <kbd>q</kbd> are off in this mode; use <a href="#control">the control commands</a>.</p>
+
+    <h2 id="exit-codes">Exit codes</h2>
+    <div class="table"><table>
+      <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>0</code></td><td>Success</td></tr>
+        <tr><td><code>1</code></td><td>The command failed, or <code>doctor</code> found a required tool missing</td></tr>
+        <tr><td><code>2</code></td><td>The command was typed wrongly, such as an unknown option or an invalid code</td></tr>
+      </tbody>
+    </table></div>
+
+    <h2 id="troubleshooting">Troubleshooting</h2>
+    <p>Start with <code>flutterlink doctor</code>. Most errors also print a <code>try:</code> line with the next step.</p>
+    <h3>The phone is not found over Wi-Fi</h3>
+    <ol>
+      <li>Check that Wireless debugging is on and the phone is unlocked.</li>
+      <li>Check that both devices use the same Wi-Fi. Guest, school and office networks often keep devices apart.</li>
+      <li>Pass the address from the main Wireless debugging screen to <code>flutterlink connect</code>.</li>
+      <li>Run <code>flutterlink restart-adb</code>.</li>
+      <li>If the network blocks it, <a href="#usb">use a cable</a>.</li>
+    </ol>
+    <h3>The phone is not listed over USB</h3>
+    <p>Check that USB debugging is on, and try another cable or port. Some cables only charge. On Windows, the phone may need its maker's USB driver.</p>
+    <h3>"more than one device is connected"</h3>
+    <p>FlutterLink does not guess. Copy a serial from <code>flutterlink devices</code> and add <code>--device</code>.</p>
+    <h3>"no project is selected"</h3>
+    <p>Run the command inside a project, or choose one with <code>flutterlink project</code>.</p>
+    <p>Still stuck? <a href="https://github.com/debudebuye/flutterlink/issues">Open an issue</a> or read the <a href="./#faq">questions and answers</a>.</p>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p class="links"><a href="https://github.com/debudebuye/flutterlink">GitHub</a> <a href="https://github.com/debudebuye/flutterlink/releases">Releases</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/debudebuye/flutterlink/issues">Issues</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/LICENSE">MIT license</a></p>
+    <p>This site does not track you. FlutterLink is an independent project, not affiliated with or endorsed by Google. Flutter and Android are trademarks of Google LLC.</p>
+  </div>
+</footer>
+</body>
+</html>
