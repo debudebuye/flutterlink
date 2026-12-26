@@ -165,11 +165,12 @@
   };
 
   let busy = false;
-  const run = async (text, typed) => {
+  const lock = (on) => {
+    busy = on;
+    for (const button of buttons) button.disabled = on;
+  };
+  const execute = async (text, typed) => {
     const words = text.trim().replace(/^flutterlink\s+/, "").split(/\s+/).filter(Boolean);
-    if (busy) return;
-    busy = true;
-    for (const button of buttons) button.disabled = true;
     add("$", "b", "p");
     add(" flutterlink ");
     if (typed) add(words.join(" ")); else await type(words.join(" "), 35);
@@ -178,10 +179,71 @@
     if (Object.hasOwn(commands, name)) await commands[name](...rest);
     else { fail(`'${name}' is not part of this demo`); await commands.help(); }
     line();
-    for (const button of buttons) button.disabled = false;
-    busy = false;
+  };
+  const run = async (text, typed) => {
+    if (busy) return;
+    lock(true);
+    play.disabled = true;
+    await execute(text, typed);
+    play.disabled = false;
+    lock(false);
   };
 
+  // The whole workflow in about 30 seconds. The pauses are for reading, so they
+  // stay when the visitor prefers less motion.
+  const TOUR = [
+    ["pair", "Pair once, with the code on the phone."],
+    ["projects", "FlutterLink finds the Flutter apps on your computer."],
+    ["project shop_app", "Choose one. It is remembered."],
+    ["run", "Build the app and open it on the phone, from any folder."],
+    ["reload", "Change your code, then reload. The app keeps its state."],
+    ["restart", "Restart when you want fresh state."],
+    ["stop", "Stop it. Next time, you only need flutterlink run."],
+  ];
+  const play = document.getElementById("play");
+  const caption = document.getElementById("caption");
+  const PLAY = play.textContent;
+  const INTRO = caption.textContent;
+  let endPause = null;
+  let touring = false;
+  const pause = (ms) => new Promise((done) => {
+    const timer = setTimeout(done, ms);
+    endPause = () => { clearTimeout(timer); done(); };
+  });
+  const tour = async () => {
+    touring = true;
+    lock(true);
+    play.textContent = "Stop";
+    Object.assign(state, { paired: false, connected: false, active: null, running: null });
+    output.textContent = "";
+    show();
+    for (const [index, [command, text]] of TOUR.entries()) {
+      caption.textContent = `${index + 1} of ${TOUR.length}: ${text}`;
+      await pause(1000);
+      if (!touring) break;
+      await execute(command, false);
+      if (!touring) break;
+      await pause(1600);
+      if (!touring) break;
+    }
+    if (!touring) caption.textContent = INTRO;
+    touring = false;
+    play.textContent = PLAY;
+    play.disabled = false;
+    lock(false);
+  };
+  play.addEventListener("click", () => {
+    if (touring) {
+      // A command that has begun is finished first.
+      touring = false;
+      play.disabled = true;
+      endPause();
+    } else if (!busy) {
+      tour();
+    }
+  });
+
+  document.getElementById("tour").hidden = false;
   form.hidden = picks.hidden = false;
   form.addEventListener("submit", (event) => {
     event.preventDefault();

@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
 <script src="copy.js" defer></script>
+<script src="docs.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -25,11 +26,12 @@
     <a class="brand" href="./"><img src="icon.svg" alt="" width="26" height="26">FlutterLink</a>
     <nav aria-label="Main">
       <a href="./#features">Features</a>
-      <a href="./#install">Install</a>
+      <a href="./#why">Compare</a>
       <a href="docs.html" aria-current="page">Docs</a>
       <a href="./#faq">FAQ</a>
     </nav>
     <div class="tools">
+      <a class="button small" href="./#install">Download</a>
       <a class="icon" href="https://github.com/debudebuye/flutterlink" aria-label="FlutterLink on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <button class="icon" id="theme" type="button" hidden>
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
@@ -43,10 +45,13 @@
   <nav class="contents" aria-label="Documentation">
     <h2>Guide</h2>
     <a href="#start">Quick start</a>
+    <a href="#compare">USB or Wi-Fi?</a>
     <a href="#wifi">Connect over Wi-Fi</a>
     <a href="#usb">Connect over USB</a>
     <a href="#projects">Projects</a>
     <a href="#running">Run and reload</a>
+    <a href="#several">Several apps at once</a>
+    <a href="#memory">What it remembers</a>
     <h2>Commands</h2>
     <a href="#doctor">doctor</a>
     <a href="#devices">devices</a>
@@ -64,7 +69,10 @@
     <a href="#settings">Settings</a>
     <a href="#json">JSON output</a>
     <a href="#exit-codes">Exit codes</a>
+    <h2>Problems</h2>
     <a href="#troubleshooting">Troubleshooting</a>
+    <a href="#errors">Common errors</a>
+    <a href="#windows">Windows warnings</a>
   </nav>
 
   <main id="main">
@@ -78,6 +86,23 @@
     <pre tabindex="0">flutterlink projects
 flutterlink project shop_app
 flutterlink run</pre>
+
+    <h2 id="compare">USB or Wi-Fi?</h2>
+    <p>Both run apps the same way. Use Wi-Fi to work without a cable, and USB when the network gets in the way.</p>
+    <div class="table"><table>
+      <thead><tr><th></th><th>Wi-Fi</th><th>USB</th></tr></thead>
+      <tbody>
+        <tr><td>First time</td><td>Turn on Wireless debugging and pair with a code</td><td>Turn on USB debugging and accept the prompt</td></tr>
+        <tr><td>After that</td><td><code>flutterlink run</code> reconnects the phone if Wireless debugging is on</td><td>Plug in and use <code>flutterlink run</code></td></tr>
+        <tr><td>Android version</td><td>11 or newer</td><td>Wireless debugging is not needed</td></tr>
+        <tr><td>Network</td><td>Phone and computer on the same network</td><td>None</td></tr>
+        <tr><td>Speed</td><td>Installing depends on your Wi-Fi</td><td>Does not depend on your Wi-Fi</td></tr>
+        <tr><td>Serial</td><td>An address or network name, which can change</td><td>Stays the same, which suits scripts</td></tr>
+        <tr><td>Commands</td><td><code>pair</code>, <code>connect</code>, <code>disconnect</code></td><td>None needed</td></tr>
+        <tr><td>Best for</td><td>Everyday work and moving around</td><td>Guest, school and office networks</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note"><strong>Connected both ways?</strong> The phone is then listed twice, once for each connection. Unplug it, run <code>flutterlink disconnect</code>, or choose one with <code>--device</code>.</p>
 
     <h2 id="wifi">Connect over Wi-Fi</h2>
     <p>This needs Android 11 or newer, with the phone and computer on the same network.</p>
@@ -120,6 +145,31 @@ flutterlink run</pre>
     </table></div>
     <p>From another terminal, a script or an editor task, use <a href="#control"><code>reload</code>, <code>restart</code> and <code>stop</code></a>.</p>
     <p class="note"><strong>App data.</strong> A debug version is installed. If the phone has the same app from the Play Store, Flutter may have to uninstall that one first, and its data goes with it.</p>
+
+    <h2 id="several">Several apps at once</h2>
+    <p>Each <code>flutterlink run</code> controls one app, so use one terminal for each. Name the device when more than one is ready:</p>
+    <pre tabindex="0"><i># terminal 1</i>
+flutterlink run --project shop_app --device R58M123ABC
+
+<i># terminal 2</i>
+flutterlink run --project habit_tracker --device 192.168.1.20:41235</pre>
+    <p>The keys <kbd>r</kbd>, <kbd>R</kbd> and <kbd>q</kbd> act on the app in their own terminal. From anywhere else, say which app you mean, by project name or device serial:</p>
+    <pre tabindex="0">flutterlink reload shop_app
+flutterlink stop 192.168.1.20:41235</pre>
+    <p>Without a name, FlutterLink does not guess. It lists what is running and changes nothing:</p>
+    <pre tabindex="0"><b class="p">$</b> flutterlink reload
+<b class="err">error:</b> more than one app is running: shop_app on R58M123ABC, habit_tracker on 192.168.1.20:41235
+  <b class="try">try:</b> add the project name or the device serial</pre>
+    <p>If the same project runs on two phones, use the serial, because the name matches both. Start the second one after the first is running, so that two builds do not use the same folder at once.</p>
+
+    <h2 id="memory">What FlutterLink remembers</h2>
+    <p>FlutterLink keeps two lists as plain JSON files in its <a href="#settings">settings folder</a>. They stay on your computer.</p>
+    <h3>Phones, in devices.json</h3>
+    <p>After a Wi-Fi connection works, it saves the phone's network name, last address and model, with the latest phone first. Android changes the port, so the address is only a hint: <code>connect</code> looks for the phone by name and asks it for its current port. Pairing codes are never saved, and USB phones do not need to be.</p>
+    <h3>Projects, in projects.json</h3>
+    <p>It saves the folders it found or you added, which one is active, and the order of the last list. A number therefore keeps meaning the project you saw beside it, until you list them again. Projects whose folder is gone are left out of the list.</p>
+    <h3>Make it forget</h3>
+    <p>There is no command for this yet. Delete <code>devices.json</code> or <code>projects.json</code>, and FlutterLink starts that list again. Your apps are not touched. To remove the pairing itself, open Wireless debugging on the phone and forget your computer under Paired devices.</p>
 
     <h2 id="commands">Commands</h2>
     <p>Every command accepts <code>--json</code> and <code>--help</code>. Parts in square brackets are optional.</p>
@@ -185,6 +235,28 @@ flutterlink project add [folder]</pre>
         <tr><td><code>-d</code>, <code>--device</code></td><td>Serial from <code>flutterlink devices</code>. Needed when several devices are ready</td></tr>
       </tbody>
     </table></div>
+    <p>Common examples:</p>
+    <pre tabindex="0"><i># the app in this folder, or the active project</i>
+flutterlink run
+
+<i># another project, without changing the active one</i>
+flutterlink run --project habit_tracker
+
+<i># by its number in `flutterlink projects`</i>
+flutterlink run -p 2
+
+<i># by folder; use quotes when it contains spaces</i>
+flutterlink run -p "C:\Users\you\My Apps\shop_app"
+
+<i># a phone on USB</i>
+flutterlink run -d R58M123ABC
+
+<i># a phone on Wi-Fi</i>
+flutterlink run -d 192.168.1.20:41235
+
+<i># both</i>
+flutterlink run -p shop_app -d R58M123ABC</pre>
+    <p>A Wi-Fi serial can change when the phone reconnects, so copy it from <code>flutterlink devices</code> each time.</p>
 
     <h3 id="control">reload, restart, stop</h3>
     <pre tabindex="0">flutterlink reload [app]
@@ -266,6 +338,77 @@ flutterlink stop [app]</pre>
     <p>FlutterLink does not guess. Copy a serial from <code>flutterlink devices</code> and add <code>--device</code>.</p>
     <h3>"no project is selected"</h3>
     <p>Run the command inside a project, or choose one with <code>flutterlink project</code>.</p>
+
+    <h2 id="errors">Common Flutter and ADB errors</h2>
+    <p>FlutterLink shows what Flutter and ADB print. These are the messages you are most likely to meet.</p>
+    <div class="faq">
+      <details>
+        <summary>ADB was not found</summary>
+        <p>Install "Android SDK Platform-Tools" from the SDK Manager in Android Studio. If you have it in an unusual place, set <code>adb</code> in the <a href="#settings">settings</a>.</p>
+      </details>
+      <details>
+        <summary>the Flutter SDK was not found</summary>
+        <p><a href="https://docs.flutter.dev/get-started/install">Install Flutter</a> and add its <code>bin</code> folder to your PATH, or set <code>flutter_sdk</code> in the <a href="#settings">settings</a>. Open a new terminal after changing PATH.</p>
+      </details>
+      <details>
+        <summary>pairing failed</summary>
+        <p>The code and port change each time the pairing screen opens. Keep it open and use the ones it shows now.</p>
+      </details>
+      <details>
+        <summary>could not connect to 192.168.1.20:41235</summary>
+        <p>Use the address on the main Wireless debugging screen, not the one on the pairing screen. A new phone must be paired first.</p>
+      </details>
+      <details>
+        <summary>adb server version doesn't match this client</summary>
+        <p>Two different versions of ADB are installed and keep restarting each other's server. Update Platform-Tools, and set <code>adb</code> in the <a href="#settings">settings</a> to the same program your other tools use.</p>
+      </details>
+      <details>
+        <summary>Android license status unknown, or licenses not accepted</summary>
+        <p>Run <code>flutter doctor --android-licenses</code> and accept them. If the command says that <code>sdkmanager</code> is missing, install "Android SDK Command-line Tools" from the SDK Manager first.</p>
+      </details>
+      <details>
+        <summary>Gradle task assembleDebug failed</summary>
+        <p>The build itself failed, so the cause is in the lines above this one. Start with the first error, not the last. If nothing in your code explains it, run <code>flutter clean</code> and <code>flutter pub get</code> in the project and try again.</p>
+      </details>
+      <details>
+        <summary>INSTALL_FAILED_UPDATE_INCOMPATIBLE</summary>
+        <p>The phone has the same app signed with another key, such as the Play Store version. It has to be uninstalled first, <strong>which deletes its data on the phone</strong>.</p>
+      </details>
+      <details>
+        <summary>INSTALL_FAILED_INSUFFICIENT_STORAGE</summary>
+        <p>The phone is short of space. Remove something and run again. Debug versions are much larger than released ones.</p>
+      </details>
+      <details>
+        <summary>INSTALL_FAILED_USER_RESTRICTED</summary>
+        <p>The phone refused the install. Unlock it and accept any prompt. Some makers, such as Xiaomi, also need "Install via USB" turned on in Developer options.</p>
+      </details>
+      <details>
+        <summary>INSTALL_FAILED_OLDER_SDK</summary>
+        <p>The phone's Android version is older than the app allows. Use a newer phone, or lower <code>minSdk</code> in the app's Gradle file if its plugins permit it.</p>
+      </details>
+    </div>
+
+    <h2 id="windows">Windows security warnings</h2>
+    <p>FlutterLink is not code-signed yet, so Windows does not recognise its publisher. A warning does not mean that something was found, but check the download before you allow it.</p>
+    <h3>1. Check the download</h3>
+    <p>In PowerShell, in the folder with the zip:</p>
+    <pre class="copy" tabindex="0">Get-FileHash .\flutterlink-windows-x64.zip</pre>
+    <p>Compare the result with the line for that file in <code>SHA256SUMS.txt</code> on the <a href="https://github.com/debudebuye/flutterlink/releases/latest">release page</a>. Capital and small letters do not matter. If it differs, delete the file and download it again from there.</p>
+    <h3>2. Find your warning</h3>
+    <div class="table"><table>
+      <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
+      <tbody>
+        <tr><td>"Windows protected your PC"</td><td>If the checksum matches, choose More info, then Run anyway</td></tr>
+        <tr><td>The browser holds the download</td><td>Choose Keep in the download list, then check the checksum</td></tr>
+        <tr><td>Smart App Control blocks it</td><td>It has no exception for one program. <a href="./#source">Build from source</a> or use another computer; do not turn it off just for FlutterLink</td></tr>
+        <tr><td>Antivirus removes the file</td><td>Do not restore it before checking the checksum. If it matches, <a href="https://github.com/debudebuye/flutterlink/issues">report it</a> with the name of the detection</td></tr>
+        <tr><td>Blocked by your organization</td><td>Ask your administrator</td></tr>
+      </tbody>
+    </table></div>
+    <h3>"flutterlink is not recognized"</h3>
+    <p>This is not a security warning. PowerShell does not run programs from the current folder by name alone. Type <code>.\flutterlink</code>, or add the folder to your PATH and open a new terminal.</p>
+
+    <h2 id="help">More help</h2>
     <p>Still stuck? <a href="https://github.com/debudebuye/flutterlink/issues">Open an issue</a> or read the <a href="./#faq">questions and answers</a>.</p>
   </main>
 </div>

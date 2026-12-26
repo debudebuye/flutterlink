@@ -71,10 +71,14 @@ nav a:hover { color: var(--ink); }
 .button:hover { opacity: .88; }
 .button.quiet { background: none; border-color: var(--line); color: var(--ink); }
 .button.quiet:hover { background: var(--panel); opacity: 1; }
+.button.small { align-self: center; margin-right: .5rem; padding: .4rem .9rem; font-size: .875rem; }
 
 .window { margin-top: clamp(2.5rem, 5vw, 4rem); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow); }
 .titlebar { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 1.1rem; border-bottom: 1px solid var(--line); font-size: .8125rem; font-weight: 550; }
 .simulated { color: var(--soft); font-weight: 400; }
+.tour { display: flex; align-items: center; gap: .6rem 1rem; padding: .65rem 1.1rem; border-bottom: 1px solid var(--line); font-size: .9375rem; }
+.tour button { flex: none; padding: .4rem .9rem; border: 1px solid var(--button); border-radius: 6px; background: var(--button); color: var(--button-ink); font-size: .875rem; font-weight: 550; }
+.tour button:disabled { opacity: .5; cursor: default; }
 .stage { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr) 17rem; }
 .picks { display: flex; flex-direction: column; padding: .9rem .6rem; border-right: 1px solid var(--line); }
 .picks p { padding: .2rem .6rem .35rem; font-size: .8125rem; color: var(--soft); }
@@ -143,6 +147,16 @@ main > section + section { margin-top: clamp(5rem, 10vw, 8.5rem); }
 .panel ol { max-width: 46rem; margin: .7rem 0 0; padding-left: 1.25rem; font-size: .9375rem; color: var(--soft); }
 .panel li + li { margin-top: .4rem; }
 .after-tabs { margin-top: 1.1rem; font-size: .9375rem; color: var(--soft); }
+.install .tabs { border-color: var(--accent); }
+.get { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.panel > .get { margin: .3rem 0 1.75rem; }
+.get .button { padding: .85rem 1.6rem; font-size: 1.0625rem; }
+.compare table { min-width: 46rem; }
+.compare :is(th, td):nth-child(2) { color: var(--ink); }
+.fit { margin-top: 2.5rem; }
+.join { padding: clamp(1.75rem, 5vw, 3.5rem); border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+.join > p:not(.actions) { max-width: 40rem; margin-top: .9rem; font-size: 1.0625rem; color: var(--soft); }
+.join .columns { margin-top: 2.5rem; }
 
 .reference { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem 4rem; align-items: start; }
 .reference .head { position: sticky; top: 6rem; }
@@ -172,8 +186,9 @@ main > section + section { margin-top: clamp(5rem, 10vw, 8.5rem); }
 .contents { position: sticky; top: 6rem; max-height: calc(100vh - 7rem); overflow-y: auto; scrollbar-width: thin; flex-direction: column; gap: 0; }
 .contents h2 { margin: 1.4rem 0 .3rem; font-size: .875rem; line-height: 1.5; letter-spacing: 0; }
 .contents h2:first-child { margin-top: 0; }
-.contents a { padding-block: .2rem; }
-nav [aria-current] { color: var(--ink); }
+.contents a { padding: .2rem 0 .2rem .8rem; border-left: 2px solid var(--line); }
+.contents a[aria-current] { color: var(--accent); border-color: var(--accent); font-weight: 550; }
+.top nav [aria-current] { color: var(--ink); font-weight: 600; }
 .docs h1 { font-size: clamp(2.25rem, 5vw, 3.25rem); }
 .docs main h2 { margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--line); font-size: 1.75rem; }
 .docs main h3 { margin-top: 2.5rem; font-size: 1.1875rem; }
@@ -183,6 +198,8 @@ nav [aria-current] { color: var(--ink); }
 .docs main strong { color: var(--ink); font-weight: 600; }
 .docs main pre { margin-top: 1rem; padding: 1rem 1.1rem; border-radius: 8px; background: var(--panel); }
 .docs main .note { padding: .9rem 1.1rem; border: 1px solid var(--line); border-radius: 8px; }
+.docs .faq { margin-top: 1.25rem; }
+.docs main .faq p { margin-top: 0; }
 .table { margin-top: 1rem; overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
 th, td { padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -226,4 +243,6 @@ footer p + p { margin-top: 1rem; max-width: 46rem; }
   .docs { grid-template-columns: minmax(0, 1fr); }
   .contents { position: static; order: 0; max-height: none; flex-flow: row wrap; justify-content: flex-start; gap: .1rem 1.1rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
   .contents h2 { flex-basis: 100%; margin-top: .8rem; }
+  .contents a { padding-left: 0; border: 0; }
 }
+@media (max-width: 48rem) { .tour { flex-direction: column; align-items: flex-start; } .tour p { min-height: 3.2em; } }

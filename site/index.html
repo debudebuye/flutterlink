@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FlutterLink: run Flutter apps on Android over Wi-Fi</title>
-<meta name="description" content="A free command-line tool that runs your Flutter projects on an Android phone over Wi-Fi, from any folder in your terminal, with hot reload.">
+<title>FlutterLink: run Flutter apps on Android over USB or Wi-Fi</title>
+<meta name="description" content="A free command-line tool that runs your Flutter projects on an Android phone over USB or Wi-Fi, from any folder in your terminal, with hot reload.">
 <meta property="og:title" content="FlutterLink">
-<meta property="og:description" content="Run any Flutter project on your Android phone over Wi-Fi, from any folder in your terminal.">
+<meta property="og:description" content="Run any Flutter project on your Android phone over USB or Wi-Fi, from any folder in your terminal.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://debudebuye.github.io/flutterlink/">
 <meta property="og:image" content="https://debudebuye.github.io/flutterlink/banner.png">
@@ -28,11 +28,12 @@
     <nav aria-label="Main">
       <a href="#features">Features</a>
       <a href="#commands">Commands</a>
-      <a href="#install">Install</a>
+      <a href="#why">Compare</a>
       <a href="docs.html">Docs</a>
       <a href="#faq">FAQ</a>
     </nav>
     <div class="tools">
+      <a class="button small" href="#install">Download</a>
       <a class="icon" href="https://github.com/debudebuye/flutterlink" aria-label="FlutterLink on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" stroke="none" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <button class="icon" id="theme" type="button" hidden>
         <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/></svg>
@@ -45,16 +46,21 @@
 <main id="main">
   <section class="hero">
     <div class="wrap">
-      <h1>Run Flutter on your phone, <span>from any folder, without a cable.</span></h1>
-      <p class="lead">Choose a project once, then type <code>flutterlink run</code> in any terminal. FlutterLink builds the app and opens it on your Android phone over Wi-Fi. You do not have to change folders or copy ADB addresses.</p>
+      <h1>Run Flutter on your phone, from any folder. <span>USB or Wi&#8209;Fi. One command.</span></h1>
+      <p class="lead">Choose a project once, connect your Android phone over USB or Wi&#8209;Fi, and run, reload, restart or stop your app from any terminal.</p>
       <p class="actions">
         <a class="button" id="download" href="#install">Download</a>
         <a class="button quiet" href="https://github.com/debudebuye/flutterlink">View on GitHub</a>
       </p>
       <p class="latest" id="latest"><a href="https://github.com/debudebuye/flutterlink/releases/latest">See the latest version</a></p>
+      <p class="latest">Free and open source, for Windows, macOS and Linux.</p>
 
       <div class="window" role="region" aria-label="Interactive demo">
         <div class="titlebar"><span>Terminal</span><span class="simulated">Simulated in your browser, with a made-up phone</span></div>
+        <div class="tour" id="tour" hidden>
+          <button type="button" id="play">Play the 30-second tour</button>
+          <p id="caption" aria-live="polite">From pairing a phone to a running app.</p>
+        </div>
         <div class="stage">
           <div class="picks" id="picks" hidden>
             <p>Connect</p>
@@ -114,6 +120,68 @@ Pairing code shown on 192.168.1.20:37251: 482915
     </div>
   </section>
 
+  <section class="wrap install" aria-labelledby="install">
+    <div class="head">
+      <h2 id="install">Download FlutterLink</h2>
+      <p>One small program, with no installer and no account. You need ADB, which comes with Android Studio, and the Flutter SDK to run apps. You do not need Rust.</p>
+    </div>
+    <div class="tabs" id="tabs">
+      <div class="panel" data-tab="Windows" id="windows">
+        <p class="get"><a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">Download for Windows</a> <span>Windows 10 or 11, 64-bit</span></p>
+        <h3>Or install it from PowerShell</h3>
+        <p>Open PowerShell from the Start menu, paste this and press Enter. It downloads FlutterLink and checks your tools.</p>
+        <pre class="copy" tabindex="0">curl.exe -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip
+tar -xf flutterlink-windows-x64.zip
+cd flutterlink-windows-x64
+.\flutterlink doctor</pre>
+        <h3 class="alternative">Use it from any folder</h3>
+        <p>In the same window, add this folder to your PATH, then open a new terminal. Keep the folder where it is afterwards.</p>
+        <pre class="copy" tabindex="0">[Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";$PWD", "User")</pre>
+        <h3 class="alternative">If you downloaded the zip</h3>
+        <ol>
+          <li>Right-click it and choose Extract All.</li>
+          <li>Open the extracted folder until you see <code>flutterlink.exe</code>. Do not double-click it, because it is used from a terminal.</li>
+          <li>Click the address bar at the top of the window, type <code>powershell</code> and press Enter.</li>
+          <li>Type <code>.\flutterlink doctor</code> and press Enter. Then add the folder to your PATH as above.</li>
+        </ol>
+        <p>The program is not code-signed yet, so Windows may show a warning. <a href="docs.html#windows">What to do about it</a></p>
+      </div>
+      <div class="panel" data-tab="macOS" id="macos">
+        <p class="get"><a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz">Download for macOS</a> <span>Apple Silicon and Intel</span></p>
+        <h3>Or install it from Terminal</h3>
+        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz
+tar -xzf flutterlink-macos.tar.gz
+cd flutterlink-macos
+./flutterlink doctor</pre>
+        <h3 class="alternative">Use it from any folder</h3>
+        <p>In the same window, add this folder to your PATH, then open a new terminal. Keep the folder where it is afterwards.</p>
+        <pre class="copy" tabindex="0">echo "export PATH=\"\$PATH:$PWD\"" &gt;&gt; ~/.zshrc</pre>
+        <p>Every release is tested automatically on Apple Silicon and Intel Macs. If you download it with a browser, macOS may block it because it is not notarized by Apple. To allow it, run <code>xattr -d com.apple.quarantine flutterlink</code> in its folder.</p>
+      </div>
+      <div class="panel" data-tab="Linux" id="linux">
+        <p class="get"><a class="button" href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz">Download for Linux</a> <span>64-bit, any distribution</span></p>
+        <h3>Or install it from a terminal</h3>
+        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz
+tar -xzf flutterlink-linux-x64.tar.gz
+cd flutterlink-linux-x64
+./flutterlink doctor</pre>
+        <h3 class="alternative">Use it from any folder</h3>
+        <p>In the same window, add this folder to your PATH, then open a new terminal. Keep the folder where it is afterwards. If you do not use Bash, change the file name to the one your shell reads.</p>
+        <pre class="copy" tabindex="0">echo "export PATH=\"\$PATH:$PWD\"" &gt;&gt; ~/.bashrc</pre>
+        <p>It is one static binary, so it does not depend on your distribution's libraries.</p>
+      </div>
+      <div class="panel" data-tab="From source" id="source">
+        <h3>From source, with Rust 1.88 or newer</h3>
+        <pre class="copy" tabindex="0">git clone https://github.com/debudebuye/flutterlink
+cd flutterlink
+cargo install --locked --path apps/cli
+flutterlink doctor</pre>
+        <p>On Windows with Rust's GNU toolchain, read the <a href="https://github.com/debudebuye/flutterlink#build-from-source">build notes</a> first.</p>
+      </div>
+    </div>
+    <p class="after-tabs">Next, <a href="docs.html#start">connect your phone and run an app</a>. <a href="https://github.com/debudebuye/flutterlink/releases/latest">Release notes and checksums</a></p>
+  </section>
+
   <section class="wrap" aria-labelledby="how">
     <div class="head">
       <h2 id="how">How it works</h2>
@@ -129,7 +197,7 @@ Pairing code shown on 192.168.1.20:37251: 482915
         <h3>Choose your app</h3>
         <p><code>flutterlink projects</code> finds the Flutter apps on your computer and numbers them.</p>
         <p>Choose one from any folder, by number or by name: <code>flutterlink project 2</code> or <code>flutterlink project my_app</code>. If two apps share a name, use the number.</p>
-        <p>Your choice is remembered and marked with <code>*</code> in the list.</p>
+        <p>Your choice is remembered and marked with <code>*</code> in the list. <a href="docs.html#memory">What FlutterLink remembers</a></p>
       </li>
       <li>
         <h3>Run and edit</h3>
@@ -141,7 +209,7 @@ Pairing code shown on 192.168.1.20:37251: 482915
   <section class="wrap" aria-labelledby="usb">
     <div class="head">
       <h2 id="usb">Use a USB cable</h2>
-      <p>No Wi-Fi, or a network that keeps devices apart? Plug the phone in instead. You do not need <code>pair</code> or <code>connect</code>.</p>
+      <p>No Wi-Fi, or a network that keeps devices apart? Plug the phone in instead. You do not need <code>pair</code> or <code>connect</code>. <a href="docs.html#compare">Compare USB and Wi-Fi</a></p>
     </div>
     <ol class="columns steps">
       <li>
@@ -188,6 +256,38 @@ flutterlink project shop_app
 <i># after that</i>
 flutterlink run</pre>
       </figure>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="why">
+    <div class="head">
+      <h2 id="why">Why FlutterLink?</h2>
+      <p>It works beside the tools you have and takes over the steps you repeat all day. Here is where it helps, and where the others are the better choice.</p>
+    </div>
+    <div class="table compare"><table>
+      <thead><tr><th></th><th>FlutterLink</th><th>Flutter and ADB</th><th>Android Studio</th></tr></thead>
+      <tbody>
+        <tr><td>Pair over Wi-Fi</td><td>Finds the phone; you type the code</td><td>You type the address, port and code</td><td>QR code or pairing code</td></tr>
+        <tr><td>Start an app</td><td>From any folder, with one command</td><td>From the project's folder</td><td>Open the project first</td></tr>
+        <tr><td>Remembers your project</td><td>Yes, in every terminal</td><td>No</td><td>Inside the IDE</td></tr>
+        <tr><td>Hot reload</td><td>A key, or a command from any terminal</td><td>A key where the app runs</td><td>A button, or on save</td></tr>
+        <tr><td>When something fails</td><td>Explains it and suggests a next step</td><td>Shows the tool's own message</td><td>Shows messages in the IDE</td></tr>
+        <tr><td>JSON for scripts</td><td>Every command</td><td>Some commands</td><td>No</td></tr>
+      </tbody>
+    </table></div>
+    <div class="columns fit">
+      <div>
+        <h3>Choose FlutterLink if</h3>
+        <p>you work in a terminal or a light editor, test on a real Android phone, or switch between several projects.</p>
+      </div>
+      <div>
+        <h3>Stay with the others when</h3>
+        <p>you need breakpoints or the widget inspector, or you run on an iPhone, the web or the desktop.</p>
+      </div>
+      <div>
+        <h3>Or use both</h3>
+        <p>FlutterLink uses the same Flutter and ADB. A phone it connects is also ready in your editor.</p>
+      </div>
     </div>
   </section>
 
@@ -258,56 +358,6 @@ Android 14 (API 34)</pre>
     </div>
   </section>
 
-  <section class="wrap install" aria-labelledby="install">
-    <div class="head">
-      <h2 id="install">Install</h2>
-      <p>You need ADB, which comes with Android Studio, and the Flutter SDK to run apps. You do not need Rust.</p>
-    </div>
-    <div class="tabs" id="tabs">
-      <div class="panel" data-tab="Windows" id="windows">
-        <h3>Windows 10 or 11, 64-bit</h3>
-        <p>Open PowerShell from the Start menu, paste this and press Enter:</p>
-        <pre class="copy" tabindex="0">curl.exe -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip
-tar -xf flutterlink-windows-x64.zip
-cd flutterlink-windows-x64
-.\flutterlink doctor</pre>
-        <h3 class="alternative">If you downloaded the zip instead</h3>
-        <ol>
-          <li><a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-windows-x64.zip">Download the zip</a>, right-click it and choose Extract All.</li>
-          <li>Open the extracted folder until you see <code>flutterlink.exe</code>. Do not double-click it, because it is used from a terminal.</li>
-          <li>Click the address bar at the top of the window, type <code>powershell</code> and press Enter.</li>
-          <li>Type <code>.\flutterlink doctor</code> and press Enter.</li>
-        </ol>
-        <p>The program is not code-signed yet, so Windows may show a warning.</p>
-      </div>
-      <div class="panel" data-tab="macOS" id="macos">
-        <h3>macOS, Apple Silicon and Intel</h3>
-        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz
-tar -xzf flutterlink-macos.tar.gz
-cd flutterlink-macos
-./flutterlink doctor</pre>
-        <p>Every release is tested automatically on Apple Silicon and Intel Macs. If you <a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-macos.tar.gz">download it</a> with a browser instead, macOS may block it because it is not notarized by Apple. To allow it, run <code>xattr -d com.apple.quarantine flutterlink</code> in its folder.</p>
-      </div>
-      <div class="panel" data-tab="Linux" id="linux">
-        <h3>Linux, 64-bit</h3>
-        <pre class="copy" tabindex="0">curl -LO https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz
-tar -xzf flutterlink-linux-x64.tar.gz
-cd flutterlink-linux-x64
-./flutterlink doctor</pre>
-        <p>Or <a href="https://github.com/debudebuye/flutterlink/releases/latest/download/flutterlink-linux-x64.tar.gz">download the archive</a>. It is one static binary, so it does not depend on your distribution's libraries.</p>
-      </div>
-      <div class="panel" data-tab="From source" id="source">
-        <h3>From source, with Rust 1.88 or newer</h3>
-        <pre class="copy" tabindex="0">git clone https://github.com/debudebuye/flutterlink
-cd flutterlink
-cargo install --locked --path apps/cli
-flutterlink doctor</pre>
-        <p>On Windows with Rust's GNU toolchain, read the <a href="https://github.com/debudebuye/flutterlink#build-from-source">build notes</a> first.</p>
-      </div>
-    </div>
-    <p class="after-tabs">Add the extracted folder to your PATH to type <code>flutterlink</code> from anywhere. <a href="https://github.com/debudebuye/flutterlink/releases/latest">Release notes and checksums</a></p>
-  </section>
-
   <section class="wrap reference" aria-labelledby="commands">
     <div class="head">
       <h2 id="commands">Commands</h2>
@@ -368,7 +418,7 @@ flutterlink doctor</pre>
   <section class="wrap reference" aria-labelledby="faq">
     <div class="head">
       <h2 id="faq">Questions and answers</h2>
-      <p>Something missing? <a href="https://github.com/debudebuye/flutterlink/issues">Ask on GitHub</a>.</p>
+      <p>Seeing an error? Look in <a href="docs.html#errors">common errors</a>. Something missing? <a href="https://github.com/debudebuye/flutterlink/issues">Ask on GitHub</a>.</p>
     </div>
     <div class="faq">
       <h3>Getting started</h3>
@@ -469,6 +519,31 @@ flutterlink doctor</pre>
         <p>Older versions have no update command. <a href="#install">Download the latest version</a> and replace the program once.</p>
         <p>To remove it, delete the program and its settings folder: <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
       </details>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="join">
+    <div class="join">
+      <h2 id="join">Help FlutterLink grow</h2>
+      <p>FlutterLink is free, open source and new. If it saves you time, a star helps other Flutter developers find it.</p>
+      <p class="actions">
+        <a class="button" href="https://github.com/debudebuye/flutterlink">Star it on GitHub</a>
+        <a class="button quiet" href="https://github.com/debudebuye/flutterlink/blob/main/CONTRIBUTING.md">Contribute code</a>
+      </p>
+      <div class="columns">
+        <div>
+          <h3>Try it on your phone</h3>
+          <p>Reports from other phones, Windows 10, macOS and Linux are the most useful help right now. <a href="https://github.com/debudebuye/flutterlink/issues/new?template=bug_report.md">Report a problem</a></p>
+        </div>
+        <div>
+          <h3>Suggest something</h3>
+          <p>Tell us what you are trying to do and what would make it easier. <a href="https://github.com/debudebuye/flutterlink/issues/new?template=feature_request.md">Request a feature</a></p>
+        </div>
+        <div>
+          <h3>Change the code</h3>
+          <p>It is written in Rust, and its tests need neither Flutter nor a phone. <a href="https://github.com/debudebuye/flutterlink/blob/main/docs/architecture.md">See how it fits together</a></p>
+        </div>
+      </div>
     </div>
   </section>
 </main>
