@@ -34,12 +34,43 @@ pub fn update(update: &Update) {
     } = update;
     if update.updated {
         println!("{} from {installed} to {latest}.", "Updated".green());
+        whats_new(update);
     } else if update.available {
         println!("Version {latest} is available. You have {installed}.");
+        whats_new(update);
         progress("Install it with `flutterlink update`.");
     } else {
         println!("{installed} is the latest version.");
     }
+}
+
+fn whats_new(update: &Update) {
+    const SHOWN: usize = 10;
+    if update.changes.is_empty() {
+        return;
+    }
+    println!("\n{}", "What's new:".bold());
+    for change in update.changes.iter().take(SHOWN) {
+        println!("  - {change}");
+    }
+    if update.changes.len() > SHOWN {
+        println!("  and {} more", update.changes.len() - SHOWN);
+    }
+    println!(
+        "\nhttps://github.com/debudebuye/flutterlink/releases/tag/v{}",
+        update.latest
+    );
+}
+
+/// A short message after another command, so it goes to stderr.
+pub fn update_notice(update: &Update) {
+    eprintln!(
+        "\n{} (you have {}). {}",
+        format!("FlutterLink {} is available", update.latest).yellow(),
+        update.installed,
+        update.summary.as_deref().unwrap_or_default()
+    );
+    progress("Install it with `flutterlink update`.");
 }
 
 pub fn report(report: &Report) {

@@ -31,8 +31,12 @@ Everyone taking part is expected to follow the [Code of Conduct](CODE_OF_CONDUCT
 ## Releasing (maintainers)
 
 1. Set `version` in `Cargo.toml`, run `cargo check` to update `Cargo.lock`, and move
-   the "Unreleased" entries in `CHANGELOG.md` under the new version.
-2. Commit and push to `main`, then push a matching tag:
+   the "Unreleased" entries in `CHANGELOG.md` under the new version. Start with one
+   sentence that sums it up, then list what users gain. Users see this text in the
+   update notice, in `flutterlink update` and on the release page. Preview the page with
+   `sh scripts/release-notes.sh 0.1.0`.
+2. Commit and push to `main`. When CI has passed there, also on Apple Silicon, push a
+   matching tag:
 
    ```bash
    git tag v0.1.0

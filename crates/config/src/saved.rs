@@ -43,6 +43,13 @@ pub struct SavedProjects {
     pub listed: Vec<PathBuf>,
 }
 
+/// When to look for a new FlutterLink version again, in seconds since 1970.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UpdateCheck {
+    pub next: u64,
+}
+
 /// Puts `device` first, replacing any earlier entry for it.
 pub(crate) fn remember(devices: &mut Vec<SavedDevice>, mut device: SavedDevice) {
     if let Some(old) = devices.iter().find(|old| old.is_same_device(&device)) {

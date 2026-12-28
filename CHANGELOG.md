@@ -1,6 +1,18 @@
 # Changelog
 
+## 0.4.3 - 2026-12-28
+
+Tells you when a new version is out and what is new in it.
+
+- FlutterLink looks for a new version once a day and tells you after a command. It sends
+  nothing about you
+- `"check_for_updates": false` in `settings.json` turns that off
+- `update` and `update --check` show what is new, also for versions you skipped
+- Release pages on GitHub describe the changes
+
 ## 0.4.2 - 2026-12-28
+
+Finds projects you moved, and lists each phone once.
 
 - `projects` searches again by itself when a project was moved, renamed or deleted, and
   says which folder is gone

@@ -509,7 +509,7 @@ Android 14 (API 34)</pre>
       <h3>Safety and upkeep</h3>
       <details>
         <summary>What does it send over the internet?</summary>
-        <p>FlutterLink has no account, no telemetry and no server. It contacts GitHub only when you run <code>flutterlink update</code>. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
+        <p>FlutterLink has no account, no telemetry and no server. It contacts GitHub when you run <code>flutterlink update</code> and, from version 0.4.3, at most once a day to see whether there is a new version. That sends nothing about you or your projects, and you can <a href="docs.html#update">turn it off</a>. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
       </details>
       <details>
         <summary>Why does Windows or macOS show a warning?</summary>
@@ -521,7 +521,7 @@ Android 14 (API 34)</pre>
       </details>
       <details>
         <summary>How do I update or remove it?</summary>
-        <p>From version 0.4.0, run <code>flutterlink update</code>. It downloads the latest version from GitHub, compares its checksum and replaces the program. Your saved phones and projects stay. Use <code>flutterlink update --check</code> to only look for a new version.</p>
+        <p>From version 0.4.0, run <code>flutterlink update</code>. It downloads the latest version from GitHub, compares its checksum and replaces the program. Your saved phones and projects stay. Use <code>flutterlink update --check</code> to only look for a new version. From 0.4.3, FlutterLink tells you when there is one.</p>
         <p>Older versions have no update command. <a href="#install">Install it again</a> once instead.</p>
         <p>To remove it, delete the program and its settings. The install command puts the program in <code>%LOCALAPPDATA%\Programs\FlutterLink</code> on Windows and at <code>~/.local/bin/flutterlink</code> on macOS and Linux; <code>flutterlink version</code> shows where yours is. The settings are in <code>%APPDATA%\FlutterLink</code> on Windows, <code>~/Library/Application Support/FlutterLink</code> on macOS or <code>~/.config/flutterlink</code> on Linux.</p>
       </details>

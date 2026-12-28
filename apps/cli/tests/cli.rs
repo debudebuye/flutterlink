@@ -176,6 +176,17 @@ fn projects_finds_a_renamed_folder_and_says_what_is_gone() {
 }
 
 #[test]
+fn scripts_never_cause_a_look_for_updates() {
+    let config = tempfile::tempdir().unwrap();
+    settings_with_missing_tools(config.path());
+    for args in [&["doctor"][..], &["doctor", "--json"], &["stop"]] {
+        let out = flutterlink(config.path(), args);
+        assert!(!String::from_utf8_lossy(&out.stderr).contains("is available"));
+    }
+    assert!(!config.path().join("updates.json").exists());
+}
+
+#[test]
 fn version_works_even_with_damaged_settings() {
     let config = tempfile::tempdir().unwrap();
     std::fs::write(config.path().join("settings.json"), "{oops").unwrap();

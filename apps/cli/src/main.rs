@@ -5,11 +5,14 @@ mod output;
 mod prompt;
 mod run;
 
+use std::io::IsTerminal;
 use std::path::PathBuf;
 use std::process::ExitCode;
+use std::time::Duration;
 
 use clap::{Parser, Subcommand};
-use flutterlink_core::{Action, Endpoint, Error, FlutterLink, PairingCode};
+use flutterlink_core::{Action, Endpoint, Error, FlutterLink, PairingCode, Update};
+use tokio::task::JoinHandle;
 
 /// Android devices and Flutter projects from one command line.
 #[derive(Parser)]
@@ -130,12 +133,32 @@ async fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let cli = Cli::parse();
-    match execute(cli).await {
+    let mut notice = None;
+    let code = match execute(cli, &mut notice).await {
         Ok(code) => code,
         Err(error) => {
             output::error(&error);
             ExitCode::FAILURE
         }
+    };
+    if let Some(notice) = notice {
+        show_notice(notice).await;
+    }
+    code
+}
+
+/// Looks for a new version while the command works. Only for people: scripts and
+/// pipes neither see it nor wait for it.
+fn start_notice(link: &FlutterLink, json: bool) -> Option<JoinHandle<Option<Update>>> {
+    let watched = std::io::stdout().is_terminal() && std::io::stderr().is_terminal();
+    (watched && !json).then(|| tokio::spawn(link.update_notice()))
+}
+
+async fn show_notice(notice: JoinHandle<Option<Update>>) {
+    // The command is done, so do not keep the user waiting for long. A check often
+    // takes two seconds; one that is cut off is tried again an hour later.
+    if let Ok(Ok(Some(update))) = tokio::time::timeout(Duration::from_secs(4), notice).await {
+        output::update_notice(&update);
     }
 }
 
@@ -161,7 +184,10 @@ async fn update(check_only: bool, json: bool) -> Result<(), Error> {
     Ok(())
 }
 
-async fn execute(cli: Cli) -> Result<ExitCode, Error> {
+async fn execute(
+    cli: Cli,
+    notice: &mut Option<JoinHandle<Option<Update>>>,
+) -> Result<ExitCode, Error> {
     let json = cli.json;
     // These work even when the settings are damaged.
     match cli.command {
@@ -176,6 +202,7 @@ async fn execute(cli: Cli) -> Result<ExitCode, Error> {
         _ => {}
     }
     let link = FlutterLink::open()?;
+    *notice = start_notice(&link, json);
     match cli.command {
         Command::Doctor => {
             let report = link.doctor().await;

@@ -274,7 +274,8 @@ flutterlink stop [app]</pre>
 
     <h3 id="update">update</h3>
     <pre tabindex="0">flutterlink update [--check]</pre>
-    <p>Downloads the latest version from GitHub, compares its checksum and replaces the program. <code>--check</code> only says whether there is a newer one.</p>
+    <p>Downloads the latest version from GitHub, compares its checksum and replaces the program. <code>--check</code> only says whether there is a newer one. Both show what is new.</p>
+    <p>From version 0.4.3, FlutterLink also looks for a new version by itself, at most once a day, and tells you after a command. It only reads public pages on GitHub and sends nothing about you or your projects. It never installs anything by itself, and it does not look when you use <code>--json</code> or send the output to a file or another program. To turn it off, set <code>check_for_updates</code> to <code>false</code> in the <a href="#settings">settings</a>.</p>
 
     <h2 id="settings">Settings</h2>
     <p>Tools are found automatically. To use another path, create <code>settings.json</code> in the settings folder:</p>
@@ -289,9 +290,10 @@ flutterlink stop [app]</pre>
     <pre class="copy" tabindex="0">{
   "flutter_sdk": "C:\\flutter",
   "android_sdk": null,
-  "adb": null
+  "adb": null,
+  "check_for_updates": true
 }</pre>
-    <p><code>null</code> means find it automatically. The same folder holds your saved phones and projects. Set the environment variable <code>FLUTTERLINK_CONFIG_DIR</code> to a full path to use another folder.</p>
+    <p><code>null</code> means find it automatically. <code>check_for_updates</code> controls the daily look for a new version. The same folder holds your saved phones and projects. Set the environment variable <code>FLUTTERLINK_CONFIG_DIR</code> to a full path to use another folder.</p>
 
     <h2 id="json">JSON output</h2>
     <p>With <code>--json</code>, results go to stdout as JSON. Status messages and errors are plain text on stderr.</p>

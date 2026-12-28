@@ -2,7 +2,7 @@
 
 mod saved;
 
-pub use saved::{SavedDevice, SavedProjects};
+pub use saved::{SavedDevice, SavedProjects, UpdateCheck};
 
 use std::fs;
 use std::io::{self, Write};
@@ -24,13 +24,16 @@ pub enum ConfigError {
     },
 }
 
-/// Tool paths the user set by hand. `None` means detect automatically.
+/// Choices the user made by hand. `None` means the default: tools are detected
+/// automatically.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
     pub flutter_sdk: Option<PathBuf>,
     pub android_sdk: Option<PathBuf>,
     pub adb: Option<PathBuf>,
+    /// `false` turns off the daily look for a new version.
+    pub check_for_updates: Option<bool>,
 }
 
 #[derive(Debug, Clone)]
@@ -81,6 +84,14 @@ impl Store {
 
     pub fn save_projects(&self, projects: &SavedProjects) -> Result<(), ConfigError> {
         save(&self.dir.join("projects.json"), projects)
+    }
+
+    pub fn load_update_check(&self) -> Result<UpdateCheck, ConfigError> {
+        load(&self.dir.join("updates.json"))
+    }
+
+    pub fn save_update_check(&self, check: &UpdateCheck) -> Result<(), ConfigError> {
+        save(&self.dir.join("updates.json"), check)
     }
 
     /// Where running apps announce themselves to other FlutterLink processes.

@@ -2,6 +2,7 @@
 
 mod doctor;
 mod error;
+mod notes;
 mod run;
 mod update;
 
@@ -37,6 +38,20 @@ impl FlutterLink {
         let store = Store::open_default()?;
         let settings = store.load_settings()?;
         Ok(Self { store, settings })
+    }
+
+    /// Looks for a new version, at most once a day. Gives `None` when there is none,
+    /// when it is too early, when GitHub does not answer or when it is turned off.
+    pub fn update_notice(&self) -> impl Future<Output = Option<Update>> + Send + use<> {
+        let store = self.store.clone();
+        let wanted = self.settings.check_for_updates != Some(false);
+        async move {
+            if wanted {
+                update::notice(&store).await
+            } else {
+                None
+            }
+        }
     }
 
     /// Checks every external tool FlutterLink depends on.

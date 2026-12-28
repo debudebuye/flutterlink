@@ -110,9 +110,13 @@ or `~/.config/flutterlink` (Linux):
 {
   "flutter_sdk": "C:\\flutter",
   "android_sdk": null,
-  "adb": null
+  "adb": null,
+  "check_for_updates": true
 }
 ```
+
+FlutterLink looks on GitHub for a new version at most once a day and sends nothing about
+you. Set `check_for_updates` to `false` to turn that off.
 
 Set `FLUTTERLINK_CONFIG_DIR` to use another directory.
 

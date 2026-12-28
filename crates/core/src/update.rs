@@ -1,17 +1,24 @@
 //! Replaces the running program with the latest release from GitHub.
 //!
-//! Goes online only when called. Downloads use the system's own `curl` and `tar`,
+//! Goes online only when called, and for one look a day at the latest version unless
+//! the user turned that off. Downloads use the system's own `curl` and `tar`,
 //! so no network or archive code has to be part of FlutterLink.
 
 use std::path::{Path, PathBuf};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 use std::{env, fs, io};
 
+use flutterlink_config::{Store, UpdateCheck};
 use flutterlink_process::{CommandSpec, ProcessError, system_env};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
+use crate::notes::{self, Notes, parse_version};
+
 const RELEASES: &str = "https://github.com/debudebuye/flutterlink/releases";
+const SOURCE: &str = "https://raw.githubusercontent.com/debudebuye/flutterlink";
+const HOUR: u64 = 60 * 60;
+const DAY: u64 = 24 * HOUR;
 const INSTALLED: &str = env!("CARGO_PKG_VERSION");
 const PROGRAM: &str = if cfg!(windows) {
     "flutterlink.exe"
@@ -56,6 +63,10 @@ pub struct Update {
     pub available: bool,
     /// The program on disk is now the latest version.
     pub updated: bool,
+    /// One sentence about the latest version.
+    pub summary: Option<String>,
+    /// What changed since the installed version, newest first.
+    pub changes: Vec<String>,
 }
 
 pub fn installed() -> Installed {
@@ -76,13 +87,50 @@ pub async fn check_update() -> Result<Update, UpdateError> {
         .and_then(|url| url.rsplit_once("/tag/v"))
         .map(|(_, version)| version.trim().to_owned())
         .ok_or(UpdateError::NoRelease)?;
-    let available = parse(&latest).ok_or(UpdateError::NoRelease)? > parse(INSTALLED).unwrap();
+    let installed = parse_version(INSTALLED).expect("our own version is valid");
+    let newest = parse_version(&latest).ok_or(UpdateError::NoRelease)?;
+    let available = newest > installed;
+    let mut notes = Notes::default();
+    if available {
+        let changelog = format!("{SOURCE}/v{latest}/CHANGELOG.md");
+        // Nice to have: an update must not fail because of it.
+        if let Ok(text) = curl(["--max-filesize", "1000000", &changelog], 10).await {
+            notes = notes::since(&text, installed, newest);
+        }
+    }
     Ok(Update {
         installed: INSTALLED,
         latest,
         available,
         updated: false,
+        summary: notes.summary,
+        changes: notes.changes,
     })
+}
+
+/// Checks for a new version unless that was done in the last day.
+pub(crate) async fn notice(store: &Store) -> Option<Update> {
+    let now = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .ok()?
+        .as_secs();
+    if !is_due(&store.load_update_check().unwrap_or_default(), now) {
+        return None;
+    }
+    // Saved first: without a connection, not every command should have to wait.
+    store
+        .save_update_check(&UpdateCheck { next: now + HOUR })
+        .ok()?;
+    let update = check_update().await.ok()?;
+    store
+        .save_update_check(&UpdateCheck { next: now + DAY })
+        .ok()?;
+    update.available.then_some(update)
+}
+
+fn is_due(check: &UpdateCheck, now: u64) -> bool {
+    // A time further away than a day means that the clock was wrong.
+    now >= check.next || check.next > now + DAY
 }
 
 /// Installs the version that [`check_update`] found.
@@ -140,12 +188,6 @@ fn asset() -> Option<&'static str> {
         ("macos", _) => Some("flutterlink-macos.tar.gz"),
         _ => None,
     }
-}
-
-fn parse(version: &str) -> Option<[u64; 3]> {
-    let mut parts = version.split('.').map(|part| part.parse().ok());
-    let parsed = [parts.next()??, parts.next()??, parts.next()??];
-    parts.next().is_none().then_some(parsed)
 }
 
 fn checksum_matches(archive: &[u8], sums: &str, name: &str) -> bool {
@@ -234,12 +276,33 @@ mod tests {
     use super::*;
 
     #[test]
-    fn versions_compare_as_numbers() {
-        assert!(parse("0.10.0") > parse("0.9.9"));
-        assert_eq!(parse("0.3"), None);
-        assert_eq!(parse("0.3.1.2"), None);
-        assert_eq!(parse("0.3.x"), None);
-        assert!(parse(INSTALLED).is_some());
+    fn looks_for_updates_once_a_day() {
+        let now = 1_800_000_000;
+        assert!(is_due(&UpdateCheck::default(), now));
+        assert!(!is_due(&UpdateCheck { next: now + 1 }, now));
+        assert!(!is_due(&UpdateCheck { next: now + DAY }, now));
+        assert!(is_due(&UpdateCheck { next: now }, now));
+        assert!(is_due(
+            &UpdateCheck {
+                next: now + 2 * DAY
+            },
+            now
+        ));
+    }
+
+    #[tokio::test]
+    async fn an_early_notice_changes_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        let store = Store::at(dir.path());
+        let now = SystemTime::now()
+            .duration_since(SystemTime::UNIX_EPOCH)
+            .unwrap();
+        let check = UpdateCheck {
+            next: now.as_secs() + HOUR,
+        };
+        store.save_update_check(&check).unwrap();
+        assert!(notice(&store).await.is_none());
+        assert_eq!(store.load_update_check().unwrap(), check);
     }
 
     #[test]

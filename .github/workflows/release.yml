@@ -25,9 +25,18 @@ jobs:
             echo "::error::Tag $TAG does not match version $version in Cargo.toml"
             exit 1
           fi
+      - name: CHANGELOG.md must describe the version
+        if: github.ref_type == 'tag' && !contains(github.ref_name, '-')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: sh scripts/release-notes.sh "${TAG#v}"
 
   test:
     uses: ./.github/workflows/ci.yml
+    with:
+      # Apple Silicon is tested on every push to main. A release does not wait for
+      # it, because GitHub often has no free machine.
+      os: '["ubuntu-latest", "windows-latest", "macos-15-intel"]'
 
   build:
     needs: [check-version, test]
@@ -41,8 +50,9 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-musl
             name: flutterlink-linux-x64
-          # One program for both Apple Silicon and Intel.
-          - os: macos-latest
+          # One program for both Apple Silicon and Intel. Built on Intel, because
+          # GitHub often has no free Apple Silicon machine.
+          - os: macos-15-intel
             target: aarch64-apple-darwin x86_64-apple-darwin
             name: flutterlink-macos
     runs-on: ${{ matrix.os }}
@@ -104,14 +114,21 @@ jobs:
       GH_REPO: ${{ github.repository }}
       TAG: ${{ github.ref_name }}
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
       - name: Publish
         run: |
+          options=(--generate-notes)
+          case "$TAG" in
+            *-*) options+=(--prerelease) ;;
+            *)
+              sh scripts/release-notes.sh "${TAG#v}" > notes.md
+              options=(--notes-file ../notes.md)
+              ;;
+          esac
           cd dist
           sha256sum -- * > SHA256SUMS.txt
-          options=()
-          case "$TAG" in *-*) options+=(--prerelease) ;; esac
-          gh release create "$TAG" --verify-tag --title "FlutterLink $TAG" --generate-notes "${options[@]}" -- *
+          gh release create "$TAG" --verify-tag --title "FlutterLink $TAG" "${options[@]}" -- *
