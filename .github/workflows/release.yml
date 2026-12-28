@@ -109,6 +109,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # For the build proof.
+      id-token: write
+      attestations: write
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -119,6 +122,15 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+      # Signed proof that this workflow built these files from this repository.
+      - name: Build proof
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/*
       - name: Publish
         run: |
           options=(--generate-notes)
@@ -130,5 +142,4 @@ jobs:
               ;;
           esac
           cd dist
-          sha256sum -- * > SHA256SUMS.txt
           gh release create "$TAG" --verify-tag --title "FlutterLink $TAG" "${options[@]}" -- *

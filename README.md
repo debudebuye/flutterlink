@@ -75,6 +75,13 @@ a warning; `SHA256SUMS.txt` on the
 [release page](https://github.com/debudebuye/flutterlink/releases/latest) lets you
 check the download.
 
+## Is it safe?
+
+FlutterLink needs no administrator rights and does not upload your code or collect data
+about you. See [what it can access](https://debudebuye.github.io/flutterlink/docs.html#access)
+and [how to check a download](https://debudebuye.github.io/flutterlink/docs.html#verify).
+[SECURITY.md](SECURITY.md) explains how releases are protected and how to report a problem.
+
 ## Build from source
 
 Requires Rust 1.88 or newer.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Release files have a signed proof that GitHub built them from the public code
+
 ## 0.4.3 - 2026-12-28
 
 Tells you when a new version is out and what is new in it.
