@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.4.4 - 2026-12-28
 
+Reaches a server on your computer without its IP address, and accepts Flutter's own options.
+
+- `run --reverse 3000` lets the app reach a server on your computer at `localhost:3000`,
+  over USB or Wi-Fi
+- `run -- --flavor dev` passes everything after `--` to `flutter run`, such as `--flavor`,
+  `--dart-define` and `--dart-define-from-file`
 - Release files have a signed proof that GitHub built them from the public code
 - `flutterlink.exe` shows its product name and version in Windows, under Properties > Details
 

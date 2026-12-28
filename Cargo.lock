@@ -178,7 +178,7 @@ checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
 name = "flutterlink-adb"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "flutterlink-config",
  "flutterlink-process",
@@ -189,7 +189,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-cli"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "anstream",
  "clap",
@@ -206,7 +206,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-config"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -216,7 +216,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-core"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "flutterlink-adb",
  "flutterlink-config",
@@ -233,7 +233,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-devices"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "flutterlink-adb",
  "flutterlink-config",
@@ -245,7 +245,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-flutter"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "flutterlink-config",
  "flutterlink-process",
@@ -259,7 +259,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-process"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "libc",
  "serde",
@@ -271,7 +271,7 @@ dependencies = [
 
 [[package]]
 name = "flutterlink-projects"
-version = "0.4.3"
+version = "0.4.4"
 dependencies = [
  "flutterlink-config",
  "serde",
