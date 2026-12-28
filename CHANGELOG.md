@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Release files have a signed proof that GitHub built them from the public code
+- `flutterlink.exe` shows its product name and version in Windows, under Properties > Details
 
 ## 0.4.3 - 2026-12-28
 

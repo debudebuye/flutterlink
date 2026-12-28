@@ -23,6 +23,9 @@ windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_System
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 
+[target.'cfg(windows)'.build-dependencies]
+winresource = { version = "0.1", default-features = false }
+
 [dev-dependencies]
 tempfile.workspace = true
 

@@ -195,3 +195,21 @@ fn version_works_even_with_damaged_settings() {
     let shown: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(shown["version"], env!("CARGO_PKG_VERSION"));
 }
+
+/// GNU builds may leave the details out; see `build.rs`.
+#[cfg(all(windows, target_env = "msvc"))]
+#[test]
+fn the_exe_has_a_product_name_and_version() {
+    let script = "$i = (Get-Item -LiteralPath $env:EXE).VersionInfo; \
+                  $i.ProductName, $i.FileDescription, $i.ProductVersion, $i.FileVersion -join '|'";
+    let out = Command::new("powershell")
+        .args(["-NoProfile", "-Command", script])
+        .env("EXE", env!("CARGO_BIN_EXE_flutterlink"))
+        .output()
+        .unwrap();
+    let version = env!("CARGO_PKG_VERSION");
+    assert_eq!(
+        String::from_utf8_lossy(&out.stdout).trim(),
+        format!("FlutterLink|FlutterLink|{version}|{version}")
+    );
+}
