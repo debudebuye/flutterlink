@@ -79,7 +79,8 @@ impl FlutterLink {
         Ok(self.adb()?.restart_server().await?)
     }
 
-    /// Lists Flutter apps. The first call, or `rescan`, searches the user's folder.
+    /// Lists Flutter apps. The first call, `rescan` or a project that was moved
+    /// makes it search the user's folder.
     pub async fn projects(&self, rescan: bool) -> Result<ProjectList, Error> {
         let store = self.store.clone();
         let home = std::env::home_dir().ok_or(Error::NoHome)?;

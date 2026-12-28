@@ -10,7 +10,7 @@ use flutterlink_config::{ConfigError, SavedDevice, Store};
 use serde::Serialize;
 use tokio::time::{Instant, sleep};
 
-use crate::{Connection, Device, Lan, list};
+use crate::{Connection, Device, Lan, connection_of, connections, list};
 
 /// Discovery needs a moment after the ADB server starts or a screen is opened.
 const DISCOVERY_WAIT: Duration = Duration::from_secs(5);
@@ -213,24 +213,35 @@ async fn connect_or_reuse(
     })
 }
 
-/// Disconnects `target`, or the only connected wireless device.
+/// Disconnects `target`, or the only connected wireless device. Every wireless
+/// connection of that phone is closed, otherwise it would still be connected.
 pub async fn disconnect(adb: &Adb, target: Option<&str>) -> Result<String, WirelessError> {
-    let mut serials: Vec<String> = list(adb)
+    let mut phones: Vec<Vec<String>> = list(adb)
         .await?
         .into_iter()
-        .filter(|d| d.connection == Connection::Wifi)
-        .map(|d| d.serial)
+        .map(|d| {
+            let mut serials = vec![d.serial];
+            serials.extend(d.other_serials);
+            serials.retain(|s| connection_of(s) == Connection::Wifi);
+            serials
+        })
+        .filter(|serials| !serials.is_empty())
         .collect();
-    let serial = match target {
-        Some(target) => serials
+    let serials = match target {
+        Some(target) => phones
             .into_iter()
-            .find(|serial| serial == target)
+            .find(|serials| serials.iter().any(|serial| serial == target))
             .ok_or_else(|| WirelessError::NotConnected(target.to_owned()))?,
-        None if serials.len() > 1 => return Err(WirelessError::Ambiguous(serials)),
-        None => serials.pop().ok_or(WirelessError::NothingConnected)?,
+        None if phones.len() > 1 => {
+            let first = phones.into_iter().filter_map(|s| s.into_iter().next());
+            return Err(WirelessError::Ambiguous(first.collect()));
+        }
+        None => phones.pop().ok_or(WirelessError::NothingConnected)?,
     };
-    adb.disconnect(&serial).await?;
-    Ok(serial)
+    for serial in &serials {
+        adb.disconnect(serial).await?;
+    }
+    Ok(target.unwrap_or(&serials[0]).to_owned())
 }
 
 async fn connect_to(
@@ -241,7 +252,7 @@ async fn connect_to(
 ) -> Result<Device, WirelessError> {
     adb.connect(endpoint).await?;
     let serial = endpoint.to_string();
-    let device = list(adb)
+    let device = connections(adb)
         .await?
         .into_iter()
         .find(|d| d.serial == serial)
@@ -280,7 +291,7 @@ async fn find_online(
                     .is_some_and(|rest| rest.starts_with("._adb"))
             })
     };
-    Ok(list(adb)
+    Ok(connections(adb)
         .await?
         .into_iter()
         .find(|d| d.state == DeviceState::Online && matches(&d.serial)))

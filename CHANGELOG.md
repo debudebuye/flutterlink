@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- `projects` searches again by itself when a project was moved, renamed or deleted, and
+  says which folder is gone
+- `projects` finds apps in folders called `movies`, `music`, `library` and similar, except
+  directly under the user folder
+- Editing any file in `lib` now counts for "most recently edited"
+- The warning about an unfinished search stays until a search finishes
+- A phone connected in several ways, such as USB and Wi-Fi, counts as one device. `run`
+  prefers the cable, and `disconnect` closes all its Wi-Fi connections
+- When several devices are connected, `run` shows the full command to choose one
+
 ## 0.4.1 - 2026-12-25
 
 - While an app runs, `r`, `R` and `q` work at once, without Enter

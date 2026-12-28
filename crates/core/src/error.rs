@@ -1,6 +1,8 @@
+use std::borrow::Cow;
+
 use flutterlink_adb::AdbError;
 use flutterlink_config::ConfigError;
-use flutterlink_devices::WirelessError;
+use flutterlink_devices::{Device, WirelessError};
 use flutterlink_flutter::{FlutterError, RunError};
 use flutterlink_projects::ProjectError;
 
@@ -27,8 +29,12 @@ pub enum Error {
     NoDevice,
     #[error("`{0}` is not connected and ready")]
     DeviceNotReady(String),
-    #[error("more than one device is connected: {}", .0.join(", "))]
-    SeveralDevices(Vec<String>),
+    #[error("more than one device is connected:{}", lines(devices))]
+    SeveralDevices {
+        devices: Vec<Device>,
+        /// The project as it was asked for, to repeat it in the hint.
+        project: Option<String>,
+    },
     #[error("no app is running")]
     NothingRunning,
     #[error("more than one app is running: {}", .0.join(", "))]
@@ -43,7 +49,14 @@ pub enum Error {
 
 impl Error {
     /// The next step to suggest, when there is an obvious one.
-    pub fn hint(&self) -> Option<&'static str> {
+    pub fn hint(&self) -> Option<Cow<'static, str>> {
+        if let Self::SeveralDevices { devices, project } = self {
+            return Some(choose_device(devices.first()?, project.as_deref()).into());
+        }
+        self.fixed_hint().map(Cow::Borrowed)
+    }
+
+    fn fixed_hint(&self) -> Option<&'static str> {
         match self {
             Self::Adb(error) | Self::Wireless(WirelessError::Adb(error)) => adb_hint(error),
             Self::Wireless(error) => wireless_hint(error),
@@ -56,17 +69,43 @@ impl Error {
             Self::Update(error) => Some(update_hint(error)),
             Self::NoDevice => Some("connect a phone with `flutterlink pair`, or plug one in"),
             Self::DeviceNotReady(_) => Some("run `flutterlink devices` to see serials and states"),
-            Self::SeveralDevices(_) => Some("choose one with `--device <serial>`"),
             Self::NothingRunning => Some(
                 "start one with `flutterlink run`; apps started elsewhere are not visible here",
             ),
             Self::SeveralRunning(_) => Some("add the project name or the device serial"),
             Self::Config(_)
+            | Self::SeveralDevices { .. }
             | Self::NoHome
             | Self::Run(RunError::Process(_))
             | Self::ActionFailed(_)
             | Self::Control(_) => None,
         }
+    }
+}
+
+fn lines(devices: &[Device]) -> String {
+    let line = |d: &Device| {
+        let name = d.model.as_deref().unwrap_or("Unknown");
+        format!("\n  {name}  {}", d.serial)
+    };
+    devices.iter().map(line).collect()
+}
+
+/// A complete command that can be copied.
+fn choose_device(device: &Device, project: Option<&str>) -> String {
+    let project = project.map_or_else(String::new, |p| format!(" --project {}", quoted(p)));
+    format!(
+        "`flutterlink run{project} --device {}`, or the same with another serial from above",
+        quoted(&device.serial)
+    )
+}
+
+fn quoted(text: &str) -> String {
+    let plain = |c: char| c.is_alphanumeric() || "-_.:/\\".contains(c);
+    if text.chars().all(plain) {
+        text.to_owned()
+    } else {
+        format!("\"{text}\"")
     }
 }
 
@@ -85,7 +124,7 @@ fn update_hint(error: &UpdateError) -> &'static str {
     }
 }
 
-fn adb_hint(error: &AdbError) -> Option<&'static str> {
+pub(crate) fn adb_hint(error: &AdbError) -> Option<&'static str> {
     match error {
         AdbError::NotFound => Some(INSTALL_ADB),
         AdbError::ConfiguredPathMissing(_) => Some(FIX_SETTINGS),
@@ -126,5 +165,47 @@ fn project_hint(error: &ProjectError) -> Option<&'static str> {
         }
         ProjectError::NoPubspec(_) => Some("choose the folder that contains pubspec.yaml"),
         ProjectError::NotAnApp { .. } | ProjectError::Io { .. } | ProjectError::Config(_) => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use flutterlink_adb::DeviceState;
+    use flutterlink_devices::Connection;
+
+    use super::*;
+
+    #[test]
+    fn several_devices_hint_is_a_complete_command() {
+        let device = |serial: &str| Device {
+            serial: serial.into(),
+            other_serials: Vec::new(),
+            state: DeviceState::Online,
+            connection: Connection::Wifi,
+            manufacturer: None,
+            model: Some("Pixel 7".into()),
+            android_version: None,
+            api_level: None,
+        };
+        let error = |project: Option<&str>| Error::SeveralDevices {
+            devices: vec![device("10.0.0.2:4001"), device("USB1")],
+            project: project.map(Into::into),
+        };
+        let text = error(None).to_string();
+        assert!(text.contains("Pixel 7  10.0.0.2:4001") && text.contains("USB1"));
+        for (project, command) in [
+            (None, "`flutterlink run --device 10.0.0.2:4001`"),
+            (
+                Some("shop"),
+                "`flutterlink run --project shop --device 10.0.0.2:4001`",
+            ),
+            (
+                Some("C:\\my app"),
+                "`flutterlink run --project \"C:\\my app\" --device 10.0.0.2:4001`",
+            ),
+        ] {
+            let hint = error(project).hint().unwrap();
+            assert!(hint.starts_with(command), "{hint}");
+        }
     }
 }

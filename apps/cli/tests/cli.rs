@@ -131,6 +131,51 @@ fn project_accepts_a_name_or_folder_without_select() {
 }
 
 #[test]
+fn projects_finds_a_renamed_folder_and_says_what_is_gone() {
+    let config = tempfile::tempdir().unwrap();
+    let home = tempfile::tempdir().unwrap();
+    let app = home.path().join("before");
+    std::fs::create_dir_all(app.join("lib")).unwrap();
+    std::fs::write(app.join("lib/main.dart"), "").unwrap();
+    std::fs::write(
+        app.join("pubspec.yaml"),
+        "name: my_app\ndependencies:\n  flutter:\n    sdk: flutter\n",
+    )
+    .unwrap();
+    let projects = |args: &[&str]| {
+        let out = Command::new(env!("CARGO_BIN_EXE_flutterlink"))
+            .env("FLUTTERLINK_CONFIG_DIR", config.path())
+            .env("HOME", home.path())
+            .env("USERPROFILE", home.path())
+            .arg("projects")
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{out:?}");
+        (
+            String::from_utf8(out.stdout).unwrap(),
+            String::from_utf8(out.stderr).unwrap(),
+        )
+    };
+
+    let (stdout, stderr) = projects(&[]);
+    assert!(stdout.contains("before"), "{stdout}");
+    assert!(stderr.contains("--scan"), "{stderr}");
+    assert!(!projects(&["--scan"]).1.contains("--scan"));
+
+    std::fs::rename(&app, home.path().join("after")).unwrap();
+    let (stdout, _) = projects(&[]);
+    assert!(
+        stdout.contains("is gone") && stdout.contains("after"),
+        "{stdout}"
+    );
+    let (stdout, _) = projects(&["--json"]);
+    let list: serde_json::Value = serde_json::from_str(&stdout).unwrap();
+    assert_eq!(list["projects"].as_array().unwrap().len(), 1);
+    assert_eq!(list["removed"], serde_json::json!([]));
+}
+
+#[test]
 fn version_works_even_with_damaged_settings() {
     let config = tempfile::tempdir().unwrap();
     std::fs::write(config.path().join("settings.json"), "{oops").unwrap();

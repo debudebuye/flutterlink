@@ -8,24 +8,23 @@ use crate::inspect;
 const MAX_DEPTH: usize = 8;
 
 /// Folders that never hold a user's own app but can be huge.
-const SKIPPED: [&str; 17] = [
+const SKIPPED: [&str; 10] = [
     "appdata",
     "application data",
     "build",
-    "go",
-    "library",
     "local settings",
-    "movies",
-    "music",
     "node_modules",
-    "pictures",
     "pods",
-    "snap",
     "target",
     "vendor",
     "venv",
-    "videos",
     "__pycache__",
+];
+
+/// Standard folders directly under the user folder. Deeper down, these are
+/// ordinary names that an app may have.
+const SKIPPED_AT_TOP: [&str; 7] = [
+    "go", "library", "movies", "music", "pictures", "snap", "videos",
 ];
 
 #[derive(Debug, Default)]
@@ -55,7 +54,7 @@ pub(crate) fn scan(root: &Path, limit: Duration) -> Found {
         // Unreadable folders are skipped, not fatal.
         for entry in fs::read_dir(&dir).into_iter().flatten().flatten() {
             let is_dir = entry.file_type().is_ok_and(|kind| kind.is_dir());
-            if is_dir && !is_skipped(&entry.file_name().to_string_lossy()) {
+            if is_dir && !is_skipped(&entry.file_name().to_string_lossy(), depth == 0) {
                 queue.push_back((entry.path(), depth + 1));
             }
         }
@@ -64,8 +63,11 @@ pub(crate) fn scan(root: &Path, limit: Duration) -> Found {
     found
 }
 
-fn is_skipped(name: &str) -> bool {
-    name.starts_with(['.', '$']) || SKIPPED.contains(&name.to_lowercase().as_str())
+fn is_skipped(name: &str, at_top: bool) -> bool {
+    let lower = name.to_lowercase();
+    name.starts_with(['.', '$'])
+        || SKIPPED.contains(&lower.as_str())
+        || (at_top && SKIPPED_AT_TOP.contains(&lower.as_str()))
 }
 
 fn is_flutter_sdk(dir: &Path) -> bool {
@@ -92,6 +94,20 @@ mod tests {
         let found = scan(root.path(), Duration::from_secs(30));
         assert!(found.complete);
         assert_eq!(found.apps, [at("one"), at("work/client/two")]);
+    }
+
+    #[test]
+    fn media_folder_names_are_skipped_only_at_the_top() {
+        let root = tempfile::tempdir().unwrap();
+        let at = |path: &str| root.path().join(path);
+        for name in SKIPPED_AT_TOP {
+            make_app(&at(name).join("x"), "no");
+            make_app(&at("work").join(name), "yes");
+        }
+
+        let mut apps = scan(root.path(), Duration::from_secs(30)).apps;
+        apps.sort();
+        assert_eq!(apps, SKIPPED_AT_TOP.map(|name| at("work").join(name)));
     }
 
     #[test]

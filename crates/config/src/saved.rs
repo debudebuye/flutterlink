@@ -35,8 +35,10 @@ impl SavedDevice {
 pub struct SavedProjects {
     pub active: Option<PathBuf>,
     pub paths: Vec<PathBuf>,
-    /// Whether a scan has completed, so an empty list is not scanned every time.
+    /// Whether a scan was made, so an empty list is not scanned every time.
     pub scanned: bool,
+    /// Whether the last scan ran out of time, so some projects may be missing.
+    pub incomplete: bool,
     /// The order in which projects were last listed, so a number keeps its meaning.
     pub listed: Vec<PathBuf>,
 }

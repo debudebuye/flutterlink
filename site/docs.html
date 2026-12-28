@@ -102,7 +102,7 @@ flutterlink run</pre>
         <tr><td>Best for</td><td>Everyday work and moving around</td><td>Guest, school and office networks</td></tr>
       </tbody>
     </table></div>
-    <p class="note"><strong>Connected both ways?</strong> The phone is then listed twice, once for each connection. Unplug it, run <code>flutterlink disconnect</code>, or choose one with <code>--device</code>.</p>
+    <p class="note"><strong>Connected both ways?</strong> The phone is listed once and the cable is used. Its other serial is shown below the list; pass that to <code>--device</code> to use Wi-Fi instead.</p>
 
     <h2 id="wifi">Connect over Wi-Fi</h2>
     <p>This needs Android 11 or newer, with the phone and computer on the same network.</p>
@@ -124,7 +124,7 @@ flutterlink run</pre>
     <p>You do not need <code>pair</code> or <code>connect</code> with a cable.</p>
 
     <h2 id="projects">Projects</h2>
-    <p>The first time you run <code>flutterlink projects</code>, it searches your user folder for Flutter apps. Later it uses the saved list. Use <code>--scan</code> to search again, or <code>flutterlink project add</code> for a folder somewhere else.</p>
+    <p>The first time you run <code>flutterlink projects</code>, it searches your user folder for Flutter apps. Later it uses the saved list, and searches again by itself when a project in your user folder was moved or renamed. Use <code>--scan</code> to find new projects, or <code>flutterlink project add</code> for a folder somewhere else.</p>
     <p>An app needs a <code>pubspec.yaml</code> that depends on Flutter and a <code>lib/main.dart</code>, so packages are left out.</p>
     <p><code>flutterlink run</code> chooses the project in this order:</p>
     <ol>
@@ -295,6 +295,7 @@ flutterlink stop [app]</pre>
 [
   {
     "serial": "R58M123ABC",
+    "other_serials": [],
     "state": "online",
     "connection": "usb",
     "manufacturer": "Google",
@@ -335,7 +336,7 @@ flutterlink stop [app]</pre>
     <h3>The phone is not listed over USB</h3>
     <p>Check that USB debugging is on, and try another cable or port. Some cables only charge. On Windows, the phone may need its maker's USB driver.</p>
     <h3>"more than one device is connected"</h3>
-    <p>FlutterLink does not guess. Copy a serial from <code>flutterlink devices</code> and add <code>--device</code>.</p>
+    <p>FlutterLink does not guess. Copy the <code>flutterlink run --device ...</code> command from the <code>try:</code> line, or use another serial from the list.</p>
     <h3>"no project is selected"</h3>
     <p>Run the command inside a project, or choose one with <code>flutterlink project</code>.</p>
 

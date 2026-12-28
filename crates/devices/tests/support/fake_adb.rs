@@ -4,7 +4,7 @@
 //! own directory gets an independent phone:
 //! - `services`: text returned by `mdns services`; its presence enables this mode
 //! - `reachable`: the one address that accepts connections
-//! - `connected`: serial of the connected device
+//! - `connected`: serials of the connected devices, one per line
 //! - `auto_connect`: serial that appears by itself after pairing
 //! - `log`: every command received
 
@@ -52,18 +52,28 @@ fn wireless(dir: &Path, args: &[&str]) {
         }
         // The real adb also exits with 0 here.
         ["connect", address] => println!("failed to connect to {address}"),
-        ["disconnect", serial] if *serial == read("connected") => {
-            fs::remove_file(dir.join("connected")).unwrap();
+        ["disconnect", serial] if read("connected").lines().any(|s| s == *serial) => {
+            let connected = read("connected");
+            let left: Vec<&str> = connected.lines().filter(|s| s != serial).collect();
+            fs::write(dir.join("connected"), left.join("\n")).unwrap();
             println!("disconnected {serial}");
         }
         ["devices", "-l"] => {
             println!("List of devices attached");
-            let serial = read("connected");
-            if !serial.is_empty() {
+            for serial in read("connected").lines() {
                 println!("{serial} device model:Pixel_7");
             }
         }
-        ["-s", _, "shell", _] => println!("Google\nPixel 7\n14\n34"),
+        ["-s", serial, "shell", _] => {
+            let hardware = if serial.contains("OTHER") {
+                "OTHER"
+            } else if serial.contains("CLONE") {
+                "0123456789ABCDEF"
+            } else {
+                "PHONE"
+            };
+            println!("Google\nPixel 7\n14\n34\n{hardware}");
+        }
         _ => fail(),
     }
 }

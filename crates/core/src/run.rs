@@ -39,12 +39,13 @@ impl FlutterLink {
         project: Option<&str>,
         device: Option<&str>,
     ) -> Result<RunTarget, Error> {
-        let project = flutterlink_projects::resolve(&self.store, project)?;
+        let wanted = project;
+        let project = flutterlink_projects::resolve(&self.store, wanted)?;
         let mut ready = self.devices().await?;
         if let Some(serial) = device {
             let device = ready
                 .into_iter()
-                .find(|d| d.serial == serial)
+                .find_map(|d| d.through(serial))
                 .ok_or_else(|| Error::DeviceNotReady(serial.to_owned()))?;
             return if device.state == DeviceState::Online {
                 Ok(RunTarget { project, device })
@@ -60,8 +61,10 @@ impl FlutterLink {
             ready.push(self.connect(None).await?.device);
         }
         if ready.len() > 1 {
-            let serials = ready.into_iter().map(|d| d.serial).collect();
-            return Err(Error::SeveralDevices(serials));
+            return Err(Error::SeveralDevices {
+                devices: ready,
+                project: wanted.map(str::to_owned),
+            });
         }
         let device = ready.pop().ok_or(Error::NoDevice)?;
         Ok(RunTarget { project, device })

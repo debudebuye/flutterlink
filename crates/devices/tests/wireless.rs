@@ -4,7 +4,9 @@ use std::path::Path;
 
 use flutterlink_adb::{Adb, AdbError, PairingCode};
 use flutterlink_config::Store;
-use flutterlink_devices::{Lan, WirelessError, connect, disconnect, find_pairing_endpoint, pair};
+use flutterlink_devices::{
+    Connection, Lan, WirelessError, connect, disconnect, find_pairing_endpoint, list, pair,
+};
 use tempfile::TempDir;
 
 const CONNECT: &str = "adb-PHONE-x1\t_adb-tls-connect._tcp\t10.0.0.2:4001\n";
@@ -189,6 +191,71 @@ async fn reconnects_a_known_phone_after_its_port_changed() {
     let saved = phone.store.load_devices().unwrap();
     assert_eq!(saved.len(), 1);
     assert_eq!(saved[0].address, "10.0.0.2:5002");
+}
+
+const NETWORK_NAME: &str = "adb-PHONE-x1._adb-tls-connect._tcp";
+
+#[tokio::test]
+async fn one_phone_connected_several_ways_is_one_device() {
+    let phone = Phone::new("", "");
+    phone.set(
+        "connected",
+        &format!("{NETWORK_NAME}\n10.0.0.2:4001\nOTHER"),
+    );
+    let devices = list(&phone.adb).await.unwrap();
+    assert_eq!(devices.len(), 2);
+    assert_eq!(devices[0].serial, "10.0.0.2:4001");
+    assert_eq!(devices[0].other_serials, [NETWORK_NAME]);
+    assert_eq!(devices[1].serial, "OTHER");
+
+    phone.set(
+        "connected",
+        &format!("{NETWORK_NAME}\n10.0.0.2:4001\nPHONE"),
+    );
+    let device = list(&phone.adb).await.unwrap().pop().unwrap();
+    assert_eq!(device.serial, "PHONE", "a cable is preferred");
+    assert_eq!(device.other_serials.len(), 2);
+
+    // Any of its serials can still be asked for.
+    assert!(device.clone().through("OTHER").is_none());
+    let wireless = device.through(NETWORK_NAME).unwrap();
+    assert_eq!(wireless.serial, NETWORK_NAME);
+    assert_eq!(wireless.connection, Connection::Wifi);
+    assert!(wireless.other_serials.contains(&"PHONE".to_owned()));
+}
+
+#[tokio::test]
+async fn different_phones_are_never_merged() {
+    let phone = Phone::new("", "");
+    // Two that share a made-up serial, and two cables that report the same one.
+    for connected in ["CLONE1\nadb-CLONE2._adb-tls-connect._tcp", "USB1\nUSB2"] {
+        phone.set("connected", connected);
+        assert_eq!(list(&phone.adb).await.unwrap().len(), 2, "{connected}");
+    }
+}
+
+#[tokio::test]
+async fn disconnecting_closes_every_wireless_connection_of_one_phone() {
+    let phone = Phone::new("", "");
+    let both = format!("PHONE\n10.0.0.2:4001\n{NETWORK_NAME}");
+    for target in [None, Some(NETWORK_NAME)] {
+        phone.set("connected", &both);
+        let serial = disconnect(&phone.adb, target).await.unwrap();
+        assert_eq!(serial, target.unwrap_or("10.0.0.2:4001"));
+        let left = list(&phone.adb).await.unwrap();
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].serial, "PHONE");
+        assert!(left[0].other_serials.is_empty());
+    }
+
+    phone.set(
+        "connected",
+        "10.0.0.2:4001\nadb-OTHER-z9._adb-tls-connect._tcp",
+    );
+    assert!(matches!(
+        disconnect(&phone.adb, None).await,
+        Err(WirelessError::Ambiguous(found)) if found.len() == 2
+    ));
 }
 
 #[tokio::test]

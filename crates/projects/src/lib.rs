@@ -71,8 +71,10 @@ pub struct Project {
 #[derive(Debug, Clone, Serialize)]
 pub struct ProjectList {
     pub projects: Vec<Project>,
-    /// False when a scan ran out of time and may have missed some.
+    /// False when the last scan ran out of time and may have missed some.
     pub complete: bool,
+    /// Folders just forgotten because they were moved, renamed or deleted.
+    pub removed: Vec<PathBuf>,
 }
 
 /// Reads a project folder. Only apps that can be run are accepted.
@@ -106,10 +108,10 @@ pub fn inspect(path: &Path) -> Result<Project, ProjectError> {
         .name
         .ok_or_else(|| not_an_app("pubspec.yaml has no name"))?;
 
-    let modified = [file, main, path.join("lib")]
-        .iter()
-        .filter_map(|p| fs::metadata(p).ok()?.modified().ok())
-        .max()
+    let modified = fs::metadata(&file)
+        .and_then(|data| data.modified())
+        .ok()
+        .max(last_edit(&path.join("lib")))
         .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
         .map(|age| age.as_secs());
     Ok(Project {
@@ -121,26 +123,76 @@ pub fn inspect(path: &Path) -> Result<Project, ProjectError> {
     })
 }
 
+/// When anything in `dir` was last edited. Editing a file does not change the
+/// time of the folder it is in, so every file counts. Links are not followed.
+fn last_edit(dir: &Path) -> Option<SystemTime> {
+    let mut latest = fs::metadata(dir).and_then(|data| data.modified()).ok();
+    let mut folders = vec![dir.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(folder).into_iter().flatten().flatten() {
+            let Ok(data) = entry.metadata() else { continue };
+            latest = latest.max(data.modified().ok());
+            if data.is_dir() {
+                folders.push(entry.path());
+            }
+        }
+    }
+    latest
+}
+
 /// Lists known projects, most recently edited first. Searches `root` the first
-/// time, or when `rescan` is set. Folders that no longer hold an app are left out.
+/// time, when `rescan` is set, or when a project in it was moved or deleted.
+/// Folders that no longer hold an app are left out.
 pub fn list(store: &Store, root: &Path, rescan: bool) -> Result<ProjectList, ProjectError> {
+    list_within(store, root, rescan, SCAN_LIMIT)
+}
+
+fn list_within(
+    store: &Store,
+    root: &Path,
+    rescan: bool,
+    limit: Duration,
+) -> Result<ProjectList, ProjectError> {
     let mut saved = store.load_projects()?;
-    let mut complete = true;
-    if rescan || !saved.scanned {
-        let found = scan::scan(root, SCAN_LIMIT);
-        complete = found.complete;
+    let before = saved.clone();
+    let removed = forget_missing(&mut saved, root);
+    if rescan || !saved.scanned || !removed.is_empty() {
+        let found = scan::scan(root, limit);
         for path in found.apps {
             insert(&mut saved, path);
         }
         saved.scanned = true;
+        saved.incomplete = !found.complete;
     }
     let projects = known(&saved);
-    let listed: Vec<PathBuf> = projects.iter().map(|p| p.path.clone()).collect();
-    if rescan || saved.listed != listed {
-        saved.listed = listed;
+    saved.listed = projects.iter().map(|p| p.path.clone()).collect();
+    if saved != before {
         store.save_projects(&saved)?;
     }
-    Ok(ProjectList { projects, complete })
+    Ok(ProjectList {
+        projects,
+        complete: !saved.incomplete,
+        removed,
+    })
+}
+
+/// Forgets projects in `root` whose `pubspec.yaml` is gone, and returns them.
+/// Projects elsewhere are kept: a scan could not find them again, and their
+/// drive may only be unplugged.
+fn forget_missing(saved: &mut SavedProjects, root: &Path) -> Vec<PathBuf> {
+    let root = comparable(root);
+    let is_missing = |path: &PathBuf| {
+        comparable(path).starts_with(&root)
+            && matches!(path.join("pubspec.yaml").try_exists(), Ok(false))
+    };
+    let (missing, kept) = std::mem::take(&mut saved.paths)
+        .into_iter()
+        .partition(is_missing);
+    saved.paths = kept;
+    if saved.active.as_ref().is_some_and(is_missing) {
+        saved.active = None;
+    }
+    missing
 }
 
 /// Validates and remembers one project folder.
@@ -294,14 +346,17 @@ fn insert(saved: &mut SavedProjects, path: PathBuf) {
     }
 }
 
-/// On Windows and macOS, paths that differ only by case are normally the same folder. Comparing components
-/// also ignores a trailing separator.
+/// Comparing components also ignores a trailing separator.
 fn same_path(a: &Path, b: &Path) -> bool {
+    comparable(a) == comparable(b)
+}
+
+/// On Windows and macOS, paths that differ only by case are normally the same folder.
+fn comparable(path: &Path) -> PathBuf {
     if cfg!(any(windows, target_os = "macos")) {
-        let lower = |p: &Path| PathBuf::from(p.to_string_lossy().to_lowercase());
-        lower(a) == lower(b)
+        PathBuf::from(path.to_string_lossy().to_lowercase())
     } else {
-        a == b
+        path.to_path_buf()
     }
 }
 
@@ -339,6 +394,69 @@ mod tests {
         let left = list(&store, root.path(), false).unwrap().projects;
         assert_eq!(left.len(), 1);
         assert_eq!(left[0].name, "two");
+    }
+
+    #[test]
+    fn a_renamed_project_is_found_again_without_asking() {
+        let (root, store) = setup();
+        let (old, new) = (root.path().join("old/app"), root.path().join("new/app"));
+        make_app(&old, "app");
+        list(&store, root.path(), false).unwrap();
+        select(&store, "app").unwrap();
+
+        fs::rename(root.path().join("old"), root.path().join("new")).unwrap();
+        let after = list(&store, root.path(), false).unwrap();
+        assert_eq!(after.removed, [old]);
+        assert_eq!(after.projects.len(), 1);
+        assert_eq!(after.projects[0].path, new);
+        let saved = store.load_projects().unwrap();
+        assert_eq!(saved.paths, [new]);
+        assert_eq!(saved.active, None);
+
+        // It is reported once, and does not cause a search every time.
+        make_app(&root.path().join("later"), "later");
+        let again = list(&store, root.path(), false).unwrap();
+        assert!(again.removed.is_empty());
+        assert_eq!(again.projects.len(), 1);
+    }
+
+    #[test]
+    fn missing_projects_outside_the_searched_folder_are_kept() {
+        let (root, store) = setup();
+        let elsewhere = tempfile::tempdir().unwrap();
+        let app = elsewhere.path().join("app");
+        make_app(&app, "app");
+        add(&store, &app).unwrap();
+        list(&store, root.path(), false).unwrap();
+
+        fs::rename(&app, elsewhere.path().join("away")).unwrap();
+        let without = list(&store, root.path(), false).unwrap();
+        assert!(without.projects.is_empty() && without.removed.is_empty());
+        fs::rename(elsewhere.path().join("away"), &app).unwrap();
+        assert_eq!(list(&store, root.path(), false).unwrap().projects.len(), 1);
+    }
+
+    #[test]
+    fn an_unfinished_search_is_remembered_until_one_finishes() {
+        let (root, store) = setup();
+        make_app(&root.path().join("app"), "app");
+        let first = list_within(&store, root.path(), false, Duration::ZERO).unwrap();
+        assert!(!first.complete);
+        assert!(!list(&store, root.path(), false).unwrap().complete);
+        assert!(list(&store, root.path(), true).unwrap().complete);
+        assert!(list(&store, root.path(), false).unwrap().complete);
+    }
+
+    #[test]
+    fn editing_a_nested_file_counts_as_an_edit() {
+        let (root, _) = setup();
+        make_app(root.path(), "app");
+        let screens = root.path().join("lib/screens");
+        fs::create_dir_all(&screens).unwrap();
+        let edited = SystemTime::UNIX_EPOCH + Duration::from_secs(4_000_000_000);
+        let file = fs::File::create(screens.join("home.dart")).unwrap();
+        file.set_modified(edited).unwrap();
+        assert_eq!(inspect(root.path()).unwrap().modified, Some(4_000_000_000));
     }
 
     #[test]

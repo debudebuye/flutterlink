@@ -71,6 +71,12 @@ pub fn devices(devices: &[Device]) {
         &rows,
         |index| devices[index].hint(),
     );
+    for (device, [name, ..]) in devices.iter().zip(&rows) {
+        if !device.other_serials.is_empty() {
+            let others = device.other_serials.join(", ");
+            progress(&format!("{name} is also connected as {others}"));
+        }
+    }
 }
 
 fn row(device: &Device) -> [String; 5] {
@@ -156,7 +162,17 @@ fn ready(device: &Device, verb: &str) {
     }
 }
 
-pub fn projects(list: &ProjectList) {
+pub fn projects(list: &ProjectList, scanned: bool) {
+    for path in &list.removed {
+        println!(
+            "{} {} is gone and was removed from the list",
+            "warn".yellow(),
+            path.display()
+        );
+    }
+    if !list.removed.is_empty() {
+        progress("Searched again, in case it was moved or renamed.");
+    }
     if list.projects.is_empty() {
         println!("No Flutter projects found.");
         println!(
@@ -191,9 +207,15 @@ pub fn projects(list: &ProjectList) {
     }
     if !list.complete {
         println!(
-            "{} the search took too long and may have missed some projects",
+            "{} the last search took too long and may have missed some projects",
             "warn".yellow()
         );
+        println!(
+            "  {} add a missing one with `flutterlink project add <folder>`",
+            "try:".cyan()
+        );
+    } else if !scanned {
+        progress("Missing one? Search again with `flutterlink projects --scan`.");
     }
 }
 

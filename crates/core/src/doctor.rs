@@ -4,6 +4,8 @@ use flutterlink_flutter::{FlutterError, FlutterSdk};
 use flutterlink_process::system_env;
 use serde::Serialize;
 
+use crate::error::adb_hint;
+
 pub(crate) const INSTALL_ADB: &str = "install \"Android SDK Platform-Tools\" from Android Studio's SDK Manager, or from https://developer.android.com/tools/releases/platform-tools";
 pub(crate) const FIX_SETTINGS: &str = "correct or remove that path in FlutterLink's settings.json";
 pub(crate) const INSTALL_FLUTTER: &str =
@@ -118,10 +120,7 @@ async fn adb_and_devices(settings: &Settings) -> Vec<Check> {
 
     let located = match flutterlink_adb::locate(settings, &system_env) {
         Ok(located) => located,
-        Err(e) => {
-            let e = crate::Error::from(e);
-            return error(e.to_string(), e.hint());
-        }
+        Err(e) => return error(e.to_string(), adb_hint(&e)),
     };
     let adb = Adb::new(&located.path);
     let version = match adb.version().await {
@@ -136,7 +135,7 @@ async fn adb_and_devices(settings: &Settings) -> Vec<Check> {
 }
 
 async fn devices(adb: &Adb) -> Check {
-    match adb.devices().await {
+    match flutterlink_devices::list(adb).await {
         Err(e) => Check::new("Devices", Status::Error, e.to_string(), None),
         Ok(found) => {
             let ready = found

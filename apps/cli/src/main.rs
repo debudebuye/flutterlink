@@ -223,7 +223,9 @@ async fn execute(cli: Cli) -> Result<ExitCode, Error> {
         }
         Command::Projects { scan } => {
             output::progress("Reading projects...");
-            output::show(json, &link.projects(scan).await?, output::projects);
+            output::show(json, &link.projects(scan).await?, |list| {
+                output::projects(list, scan)
+            });
         }
         Command::Run { project, device } => {
             run::run(&link, project.as_deref(), device.as_deref(), json).await?;
