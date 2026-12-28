@@ -5,7 +5,7 @@ an issue first so we can agree on the approach.
 
 ## Set up
 
-Follow [Build](README.md#build) in the README. You need neither Flutter nor a phone
+Follow [Build](README.md#build-from-source) in the README. You need neither Flutter nor a phone
 to run the tests: they use a simulated `adb`.
 
 ## Before opening a pull request
