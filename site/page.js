@@ -61,3 +61,26 @@
     })
     .catch(() => {});
 })();
+
+// Marks the section being read in the header. Sections without a link mark nothing.
+(() => {
+  const links = new Map([...document.querySelectorAll('.top nav a[href^="#"]')]
+    .map((link) => [link.hash.slice(1), link]));
+  const sections = [...document.querySelectorAll("main > section")];
+  let current;
+
+  const update = () => {
+    // Just below where a heading stops after its link is clicked.
+    const line = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 16;
+    const section = sections.findLast((one) => one.getBoundingClientRect().top <= line);
+    const link = links.get(section?.getAttribute("aria-labelledby"));
+    if (link === current) return;
+    current?.removeAttribute("aria-current");
+    link?.setAttribute("aria-current", "location");
+    current = link;
+  };
+
+  addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();

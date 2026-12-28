@@ -16,6 +16,7 @@
 <link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="menu.js" defer></script>
 <script src="copy.js" defer></script>
 <script src="page.js" defer></script>
 <script src="demo.js" defer></script>
@@ -26,11 +27,12 @@
   <div class="wrap bar">
     <a class="brand" href="./"><img src="icon.svg" alt="" width="26" height="26">FlutterLink</a>
     <nav aria-label="Main">
+      <a href="#why">Compare</a>
       <a href="#features">Features</a>
       <a href="#commands">Commands</a>
-      <a href="#why">Compare</a>
-      <a href="docs.html">Docs</a>
+      <a href="#safe">Safety</a>
       <a href="#faq">FAQ</a>
+      <a href="docs.html">Docs</a>
     </nav>
     <div class="tools">
       <a class="button small" href="#install">Download</a>
@@ -123,7 +125,7 @@ Pairing code shown on 192.168.1.20:37251: 482915
   <section class="wrap install" aria-labelledby="install">
     <div class="head">
       <h2 id="install">Download FlutterLink</h2>
-      <p>One small program, one command to install it, and no account. You need ADB, which comes with Android Studio, and the Flutter SDK to run apps. You do not need Rust.</p>
+      <p>One small program, one command to install it, and no account. You need ADB, which comes with Android Studio, and the Flutter SDK to run apps. You do not need Rust. <a href="#safe">Is it safe?</a></p>
     </div>
     <div class="tabs" id="tabs">
       <div class="panel" data-tab="Windows" id="windows">
@@ -396,6 +398,41 @@ Android 14 (API 34)</pre>
     </div>
   </section>
 
+  <section class="wrap" aria-labelledby="safe">
+    <div class="head">
+      <h2 id="safe">Is it safe?</h2>
+      <p>You should not have to take our word for it. This is what FlutterLink does on your computer, and how you can check it.</p>
+    </div>
+    <div class="columns">
+      <div>
+        <h3>What it does</h3>
+        <p>It runs the Flutter and ADB you already have, and looks through your user folder for Flutter projects. It keeps its settings in one folder. It contacts GitHub for updates, at most once a day by itself, and you can <a href="docs.html#update">turn that off</a>.</p>
+      </div>
+      <div>
+        <h3>What it does not do</h3>
+        <p>It does not upload your code, collect data about you or save pairing codes. It does not edit your code or need administrator rights. There are no ads and no account.</p>
+      </div>
+      <div>
+        <h3>What to know first</h3>
+        <p>It is new and not code-signed yet, so Windows or macOS may <a href="docs.html#windows">show a warning</a>. Running an app installs a debug version, which can replace the one on your phone and its data.</p>
+      </div>
+    </div>
+    <div class="columns fit">
+      <div>
+        <h3>Read the code</h3>
+        <p>All of it is <a href="https://github.com/debudebuye/flutterlink">public on GitHub</a>, also the <a href="https://github.com/debudebuye/flutterlink/blob/main/site/install.ps1">Windows</a> and <a href="https://github.com/debudebuye/flutterlink/blob/main/site/install.sh">macOS and Linux</a> install scripts. You can <a href="#source">build it yourself</a>.</p>
+      </div>
+      <div>
+        <h3>Check your download</h3>
+        <p>GitHub builds every release from the public code. The install and update commands compare its checksum for you, and you can <a href="docs.html#verify">check it yourself</a>.</p>
+      </div>
+      <div>
+        <h3>Report a security problem</h3>
+        <p>Its libraries are checked every week for known security holes. If you find a problem, <a href="https://github.com/debudebuye/flutterlink/security/advisories/new">tell us privately</a>.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="wrap status" aria-labelledby="status">
     <div class="head">
       <h2 id="status">Where the project stands</h2>
@@ -509,7 +546,7 @@ Android 14 (API 34)</pre>
       <h3>Safety and upkeep</h3>
       <details>
         <summary>What does it send over the internet?</summary>
-        <p>FlutterLink has no account, no telemetry and no server. It contacts GitHub when you run <code>flutterlink update</code> and, from version 0.4.3, at most once a day to see whether there is a new version. That sends nothing about you or your projects, and you can <a href="docs.html#update">turn it off</a>. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need.</p>
+        <p>FlutterLink has no account, no telemetry and no server. It contacts GitHub when you run <code>flutterlink update</code> and, from version 0.4.3, at most once a day to see whether there is a new version. That sends nothing about you or your projects, and you can <a href="docs.html#update">turn it off</a>. It talks to your phone on your own network and never saves pairing codes. Flutter and Android build tools may still download what they need, and Flutter has its own analytics, which <code>flutter --disable-analytics</code> turns off.</p>
       </details>
       <details>
         <summary>Why does Windows or macOS show a warning?</summary>
@@ -565,7 +602,7 @@ Android 14 (API 34)</pre>
 
 <footer>
   <div class="wrap">
-    <p class="links"><a href="https://github.com/debudebuye/flutterlink">GitHub</a> <a href="https://github.com/debudebuye/flutterlink/releases">Releases</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/debudebuye/flutterlink/issues">Issues</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/LICENSE">MIT license</a></p>
+    <p class="links"><a href="#how">How it works</a> <a href="#status">Project status</a> <a href="#join">Support</a> <a href="https://github.com/debudebuye/flutterlink">GitHub</a> <a href="https://github.com/debudebuye/flutterlink/releases">Releases</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CHANGELOG.md">Changelog</a> <a href="https://github.com/debudebuye/flutterlink/issues">Issues</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/CONTRIBUTING.md">Contributing</a> <a href="https://github.com/debudebuye/flutterlink/blob/main/LICENSE">MIT license</a></p>
     <p>This site does not track you. FlutterLink is an independent project, not affiliated with or endorsed by Google. Flutter and Android are trademarks of Google LLC.</p>
   </div>
 </footer>
