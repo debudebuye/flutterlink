@@ -74,9 +74,12 @@ impl Error {
             Self::Project(error) => project_hint(error),
             Self::Flutter(FlutterError::NotFound) => Some(INSTALL_FLUTTER),
             Self::Flutter(FlutterError::ConfiguredPathInvalid(_)) => Some(FIX_SETTINGS),
-            Self::Run(RunError::LaunchFailed) => {
-                Some("see the messages above; `flutterlink doctor` checks your tools")
-            }
+            Self::Run(RunError::LaunchFailed { install_failure }) => Some(
+                install_failure
+                    .as_deref()
+                    .and_then(install_hint)
+                    .unwrap_or("see the messages above; `flutterlink doctor` checks your tools"),
+            ),
             Self::Update(error) => Some(update_hint(error)),
             Self::NoDevice => Some("connect a phone with `flutterlink pair`, or plug one in"),
             Self::DeviceNotReady(_) => Some("run `flutterlink devices` to see serials and states"),
@@ -117,6 +120,23 @@ fn quoted(text: &str) -> String {
         text.to_owned()
     } else {
         format!("\"{text}\"")
+    }
+}
+
+/// Next steps for the codes Android gives most often when it rejects an install.
+fn install_hint(code: &str) -> Option<&'static str> {
+    match code {
+        "INSTALL_FAILED_INSUFFICIENT_STORAGE" => Some("free some space on the phone"),
+        "INSTALL_FAILED_UPDATE_INCOMPATIBLE" => {
+            Some("uninstall the existing app first; this deletes its data")
+        }
+        "INSTALL_FAILED_USER_RESTRICTED" => {
+            Some("allow installs over USB in Developer options and accept the prompt on the phone")
+        }
+        "INSTALL_FAILED_VERSION_DOWNGRADE" => {
+            Some("uninstall the newer version, or raise the version in `pubspec.yaml`")
+        }
+        _ => None,
     }
 }
 
@@ -188,6 +208,40 @@ mod tests {
     use flutterlink_devices::Connection;
 
     use super::*;
+
+    #[test]
+    fn install_failures_have_their_own_hint() {
+        let hint = |code: Option<&str>| {
+            Error::Run(RunError::LaunchFailed {
+                install_failure: code.map(Into::into),
+            })
+            .hint()
+            .unwrap()
+        };
+        let general = "see the messages above; `flutterlink doctor` checks your tools";
+        for (code, expected) in [
+            (
+                "INSTALL_FAILED_INSUFFICIENT_STORAGE",
+                "free some space on the phone",
+            ),
+            (
+                "INSTALL_FAILED_UPDATE_INCOMPATIBLE",
+                "uninstall the existing app first; this deletes its data",
+            ),
+            (
+                "INSTALL_FAILED_USER_RESTRICTED",
+                "allow installs over USB in Developer options and accept the prompt on the phone",
+            ),
+            (
+                "INSTALL_FAILED_VERSION_DOWNGRADE",
+                "uninstall the newer version, or raise the version in `pubspec.yaml`",
+            ),
+            ("INSTALL_FAILED_NO_MATCHING_ABIS", general),
+        ] {
+            assert_eq!(hint(Some(code)), expected);
+        }
+        assert_eq!(hint(None), general);
+    }
 
     #[test]
     fn several_devices_hint_is_a_complete_command() {

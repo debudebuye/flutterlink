@@ -23,7 +23,10 @@ pub enum RunError {
     #[error(transparent)]
     Process(#[from] ProcessError),
     #[error("Flutter could not start the app")]
-    LaunchFailed,
+    LaunchFailed {
+        /// The `INSTALL_FAILED_*` code, when Android rejected the install.
+        install_failure: Option<String>,
+    },
 }
 
 /// What a running app reports to a front end.
@@ -89,6 +92,7 @@ pub struct RunSession {
     pending: HashMap<u64, Pending>,
     stop_deadline: Option<Instant>,
     stopping: bool,
+    install_failure: Option<String>,
 }
 
 impl RunSession {
@@ -124,6 +128,7 @@ impl RunSession {
             pending: HashMap::new(),
             stop_deadline: None,
             stopping: false,
+            install_failure: None,
         })
     }
 
@@ -167,7 +172,9 @@ impl RunSession {
         match (self.stopping, self.started) {
             (true, _) => Ok(RunEnd::Stopped),
             (false, true) => Ok(RunEnd::AppEnded),
-            (false, false) => Err(RunError::LaunchFailed),
+            (false, false) => Err(RunError::LaunchFailed {
+                install_failure: self.install_failure,
+            }),
         }
     }
 
@@ -179,7 +186,12 @@ impl RunSession {
                 on_event(RunEvent::Started);
             }
             Message::Progress(message) => on_event(RunEvent::Progress { message }),
-            Message::Log { text, error } => on_event(RunEvent::Log { text, error }),
+            Message::Log { text, error } => {
+                if self.install_failure.is_none() {
+                    self.install_failure = install_failure(&text);
+                }
+                on_event(RunEvent::Log { text, error });
+            }
             Message::Response { id, result } => {
                 let Some(pending) = self.pending.remove(&id) else {
                     return;
@@ -231,6 +243,16 @@ impl RunSession {
             finish(pending, Err("the app is still starting".into()), on_event);
         }
     }
+}
+
+/// Finds a code such as `INSTALL_FAILED_INSUFFICIENT_STORAGE` in a log line.
+fn install_failure(text: &str) -> Option<String> {
+    let start = text.find("INSTALL_FAILED_")?;
+    let code = &text[start..];
+    let end = code
+        .find(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
+        .unwrap_or(code.len());
+    Some(code[..end].to_owned())
 }
 
 fn finish(pending: Pending, result: ActionResult, on_event: &mut impl FnMut(RunEvent)) {
