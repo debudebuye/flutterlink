@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.2 - 2026-12-28
 
 - `projects` searches again by itself when a project was moved, renamed or deleted, and
   says which folder is gone
