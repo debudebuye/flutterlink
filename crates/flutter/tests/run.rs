@@ -8,7 +8,7 @@ use tokio::sync::mpsc;
 
 fn start(device: &str) -> RunSession {
     let program = Path::new(env!("CARGO_BIN_EXE_fake_flutter"));
-    RunSession::start(program, Path::new("."), device).unwrap()
+    RunSession::start(program, Path::new("."), device, &[]).unwrap()
 }
 
 #[tokio::test]
@@ -176,4 +176,24 @@ async fn files_of_crashed_sessions_are_removed() {
     .unwrap();
     assert!(sessions(dir.path()).await.is_empty());
     assert!(!stale.exists());
+}
+
+#[tokio::test]
+async fn passes_the_users_options_to_flutter() {
+    let (_sender, requests) = mpsc::channel(1);
+    let options = ["--flavor", "dev", "--dart-define=A=http://localhost:3000"]
+        .map(|option| option.parse().unwrap());
+    let program = Path::new(env!("CARGO_BIN_EXE_fake_flutter"));
+    let mut output = Vec::new();
+    let _ = RunSession::start(program, Path::new("."), "fails", &options)
+        .unwrap()
+        .drive(requests, |event| {
+            if let RunEvent::Log { text, .. } = event {
+                output.push(text);
+            }
+        })
+        .await;
+    let expected = "Started with run --machine -d fails \
+                    --flavor dev --dart-define=A=http://localhost:3000";
+    assert!(output.iter().any(|line| line == expected), "{output:?}");
 }

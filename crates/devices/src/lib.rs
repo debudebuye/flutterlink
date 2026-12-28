@@ -1,9 +1,11 @@
 //! The device model shared by every front end.
 
 mod lan;
+mod reverse;
 mod wireless;
 
 pub use lan::Lan;
+pub use reverse::{ReversedPorts, reverse};
 pub use wireless::{
     Connected, Paired, WirelessError, connect, disconnect, find_pairing_endpoint, pair,
 };

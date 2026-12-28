@@ -8,8 +8,9 @@ use std::thread::sleep;
 use std::time::Duration;
 
 fn main() {
-    let device = std::env::args().next_back().unwrap();
-    println!("Some plain text");
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let device = args.iter().skip_while(|a| *a != "-d").nth(1).unwrap();
+    println!("Started with {}", args.join(" "));
     println!(r#"[{{"event":"app.start","params":{{"appId":"app-1"}}}}]"#);
     println!(r#"[{{"event":"app.progress","params":{{"id":"1","message":"Building..."}}}}]"#);
     match device.as_str() {

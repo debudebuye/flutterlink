@@ -10,6 +10,7 @@ use tokio::sync::{mpsc, oneshot};
 use tokio::time::{Instant, sleep_until};
 
 use crate::machine::{self, Action, Message};
+use crate::options::FlutterOption;
 
 /// How long Flutter may take to stop before it is ended by force.
 const STOP_LIMIT: Duration = Duration::from_secs(10);
@@ -91,10 +92,16 @@ pub struct RunSession {
 }
 
 impl RunSession {
-    /// Starts `flutter run` for a project on one device.
-    pub fn start(flutter: &Path, project: &Path, device: &str) -> Result<Self, RunError> {
+    /// Starts `flutter run` for a project on one device, with the user's `options`.
+    pub fn start(
+        flutter: &Path,
+        project: &Path,
+        device: &str,
+        options: &[FlutterOption],
+    ) -> Result<Self, RunError> {
         let mut process = CommandSpec::new(flutter)
             .args(["run", "--machine", "-d", device])
+            .args(options.iter().map(FlutterOption::as_str))
             .current_dir(project)
             .spawn()?;
         let (sender, lines) = mpsc::channel(256);

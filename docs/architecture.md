@@ -25,8 +25,8 @@ Dependencies point one way. No library crate prints, prompts or exits.
 |---|---|---|
 | `process_manager` | Spawn programs from an argument list (never a shell string), capture or stream output, enforce timeouts, end whole process trees | `run(spec) -> Output`, `spawn(spec) -> ManagedProcess` |
 | `config` | Settings and remembered endpoints as JSON in the per-user config directory, written atomically | `Store::load`, `Store::save` |
-| `adb` | Locate `adb`, build its arguments, parse its output | `Adb::locate`, `devices`, `pair`, `connect`, `disconnect`, `tcpip`, `mdns_services` |
-| `devices` | Merge ADB data with saved endpoints into one device model; run the pairing and connection workflows | `list`, `pair`, `connect`, `forget` |
+| `adb` | Locate `adb`, build its arguments, parse its output | `Adb::locate`, `devices`, `pair`, `connect`, `disconnect`, `reverse`, `mdns_services` |
+| `devices` | Merge ADB data with saved endpoints into one device model; run the pairing and connection workflows | `list`, `pair`, `connect`, `disconnect`, `reverse` |
 | `flutter` | Locate the SDK, read its version, build commands, speak the `flutter run --machine` protocol | `Sdk::locate`, `RunSession` |
 | `projects` | Find apps under the user folder, validate `pubspec.yaml`, keep known projects and the active one | `inspect`, `list`, `add`, `select` |
 | `logging` | Parse and filter Logcat, detect crashes | `LogEntry`, `LogFilter`, `stream` |
@@ -50,6 +50,10 @@ set and cannot carry a command to execute.
 **Tool lookup order.** Configured path, then environment (`ANDROID_HOME`,
 `ANDROID_SDK_ROOT`, `FLUTTER_ROOT`), then `PATH`, then standard install
 locations. `doctor` reports which rule matched.
+
+**Options after `--` go to Flutter unchanged.** Only the device and `--machine` are
+refused, because FlutterLink sets them. The options can contain keys, so they are never
+saved or logged.
 
 **Pairing codes are secrets.** They are never saved or logged.
 

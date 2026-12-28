@@ -11,7 +11,9 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::{Parser, Subcommand};
-use flutterlink_core::{Action, Endpoint, Error, FlutterLink, PairingCode, Update};
+use flutterlink_core::{
+    Action, Endpoint, Error, FlutterLink, FlutterOption, PairingCode, RunOptions, Update,
+};
 use tokio::task::JoinHandle;
 
 /// Android devices and Flutter projects from one command line.
@@ -85,6 +87,12 @@ enum Command {
         /// Device serial; optional when only one is connected
         #[arg(short, long)]
         device: Option<String>,
+        /// Let the app reach a server on this computer at localhost:PORT; can be repeated
+        #[arg(long, value_name = "PORT", value_parser = clap::value_parser!(u16).range(1..))]
+        reverse: Vec<u16>,
+        /// Options for `flutter run`, such as `-- --flavor dev`
+        #[arg(last = true, value_name = "FLUTTER OPTIONS")]
+        flutter: Vec<FlutterOption>,
     },
     /// Hot reload the running app, keeping its state
     Reload {
@@ -254,8 +262,14 @@ async fn execute(
                 output::projects(list, scan)
             });
         }
-        Command::Run { project, device } => {
-            run::run(&link, project.as_deref(), device.as_deref(), json).await?;
+        Command::Run {
+            project,
+            device,
+            reverse,
+            flutter,
+        } => {
+            let options = RunOptions { reverse, flutter };
+            run::run(&link, project.as_deref(), device.as_deref(), &options, json).await?;
         }
         Command::Reload { app } => control(&link, Action::Reload, app, json).await?,
         Command::Restart { app } => control(&link, Action::Restart, app, json).await?,

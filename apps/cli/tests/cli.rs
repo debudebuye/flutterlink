@@ -213,3 +213,20 @@ fn the_exe_has_a_product_name_and_version() {
         format!("FlutterLink|FlutterLink|{version}|{version}")
     );
 }
+
+#[test]
+fn run_refuses_wrong_options_before_running_anything() {
+    let config = tempfile::tempdir().unwrap();
+    for (args, reason) in [
+        (&["run", "--", "-d", "USB1"][..], "--device"),
+        (&["run", "--", "--machine"], "itself"),
+        (&["run", "--reverse", "0"], "--reverse"),
+        (&["run", "--reverse", "70000"], "--reverse"),
+        (&["run", "--flavor", "dev"], "--flavor"),
+    ] {
+        let out = flutterlink(config.path(), args);
+        let stderr = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(2), "{args:?}");
+        assert!(stderr.contains(reason), "{stderr}");
+    }
+}

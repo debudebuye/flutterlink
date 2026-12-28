@@ -34,6 +34,8 @@ pub enum Error {
         devices: Vec<Device>,
         /// The project as it was asked for, to repeat it in the hint.
         project: Option<String>,
+        /// Whether more options were given, which the hint does not repeat.
+        more_options: bool,
     },
     #[error("no app is running")]
     NothingRunning,
@@ -50,8 +52,17 @@ pub enum Error {
 impl Error {
     /// The next step to suggest, when there is an obvious one.
     pub fn hint(&self) -> Option<Cow<'static, str>> {
-        if let Self::SeveralDevices { devices, project } = self {
-            return Some(choose_device(devices.first()?, project.as_deref()).into());
+        if let Self::SeveralDevices {
+            devices,
+            project,
+            more_options,
+        } = self
+        {
+            let mut hint = choose_device(devices.first()?, project.as_deref());
+            if *more_options {
+                hint.push_str("; add your other options after it");
+            }
+            return Some(hint.into());
         }
         self.fixed_hint().map(Cow::Borrowed)
     }
@@ -134,6 +145,9 @@ pub(crate) fn adb_hint(error: &AdbError) -> Option<&'static str> {
         AdbError::ConnectFailed { .. } => Some(
             "check that wireless debugging is on, both devices share a network, and the address is the one on the main Wireless debugging screen; a new device must be paired first",
         ),
+        AdbError::PortTaken { .. } => {
+            Some("stop the tool that uses it, or remove it with `adb reverse --remove tcp:<port>`")
+        }
         AdbError::Process(_) | AdbError::Failed(_) => None,
     }
 }
@@ -190,6 +204,7 @@ mod tests {
         let error = |project: Option<&str>| Error::SeveralDevices {
             devices: vec![device("10.0.0.2:4001"), device("USB1")],
             project: project.map(Into::into),
+            more_options: false,
         };
         let text = error(None).to_string();
         assert!(text.contains("Pixel 7  10.0.0.2:4001") && text.contains("USB1"));

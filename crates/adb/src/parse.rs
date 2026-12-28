@@ -78,9 +78,30 @@ pub(crate) fn parse_version(output: &str) -> Option<String> {
         .map(str::to_owned)
 }
 
+/// Reads `adb reverse --list`: a connection name, the phone's address and ours.
+pub(crate) fn parse_reversed(text: &str) -> Vec<(String, String)> {
+    text.lines()
+        .filter_map(|line| {
+            let mut words = line.split_whitespace().rev();
+            let computer = words.next()?;
+            Some((words.next()?.to_owned(), computer.to_owned()))
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_reversed_ports() {
+        let list = parse_reversed("UsbFfs tcp:3000 tcp:3000\r\nhost-19 tcp:8081 tcp:9000\n\n");
+        let pair = |a: &str, b: &str| (a.to_owned(), b.to_owned());
+        assert_eq!(
+            list,
+            [pair("tcp:3000", "tcp:3000"), pair("tcp:8081", "tcp:9000")]
+        );
+    }
 
     #[test]
     fn parses_mixed_device_list() {

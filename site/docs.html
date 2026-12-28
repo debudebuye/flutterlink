@@ -53,6 +53,8 @@
     <a href="#usb">Connect over USB</a>
     <a href="#projects">Projects</a>
     <a href="#running">Run and reload</a>
+    <a href="#server">Use a local server</a>
+    <a href="#options">Flavors and env files</a>
     <a href="#several">Several apps at once</a>
     <a href="#memory">What it remembers</a>
     <h2>Commands</h2>
@@ -152,6 +154,24 @@ flutterlink run</pre>
     <p>From another terminal, a script or an editor task, use <a href="#control"><code>reload</code>, <code>restart</code> and <code>stop</code></a>.</p>
     <p class="note"><strong>App data.</strong> A debug version is installed. If the phone has the same app from the Play Store, Flutter may have to uninstall that one first, and its data goes with it.</p>
 
+    <h2 id="server">Use a server on your computer</h2>
+    <p>From version 0.4.4, an app on the phone can reach a server on your computer through <code>localhost</code>, over USB or Wi-Fi. Give the server's port:</p>
+    <pre tabindex="0">flutterlink run --reverse 3000</pre>
+    <p>In the app, use <code>http://localhost:3000</code> as the address. For several servers, repeat the option: <code>--reverse 3000 --reverse 8080</code>.</p>
+    <p>The port is closed again when the app stops. If the phone disconnects while the app runs, reconnect it and run the same command again.</p>
+
+    <h2 id="options">Flavors, env files and other Flutter options</h2>
+    <p>From version 0.4.4, everything after <code>--</code> goes to <code>flutter run</code>:</p>
+    <pre tabindex="0"><i># a flavor with its own main file</i>
+flutterlink run -- --flavor dev -t lib/main_dev.dart
+
+<i># values from an env file</i>
+flutterlink run -- --dart-define-from-file=.env
+
+<i># a local server, with its address given to the app</i>
+flutterlink run --reverse 3000 -- --dart-define=API_URL=http://localhost:3000</pre>
+    <p>File names start from the project folder, not from the folder your terminal is in. FlutterLink's own options, such as <code>--project</code> and <code>--device</code>, go before the <code>--</code>. The options are not remembered for the next run.</p>
+
     <h2 id="several">Several apps at once</h2>
     <p>Each <code>flutterlink run</code> controls one app, so use one terminal for each. Name the device when more than one is ready:</p>
     <pre tabindex="0"><i># terminal 1</i>
@@ -236,13 +256,15 @@ flutterlink project add [folder]</pre>
     <p>The first form chooses the active project; <code>project select</code> does the same. The second adds an app, using the current folder when none is given. If two projects share a name, use the number or the folder.</p>
 
     <h3 id="run">run</h3>
-    <pre tabindex="0">flutterlink run [--project P] [--device D]</pre>
+    <pre tabindex="0">flutterlink run [--project P] [--device D] [--reverse PORT] [-- FLUTTER OPTIONS]</pre>
     <p>Builds the app, opens it on the phone and shows its output.</p>
     <div class="table"><table>
       <thead><tr><th>Option</th><th>Meaning</th></tr></thead>
       <tbody>
         <tr><td><code>-p</code>, <code>--project</code></td><td>Number, name or folder of the project</td></tr>
         <tr><td><code>-d</code>, <code>--device</code></td><td>Serial from <code>flutterlink devices</code>. Needed when several devices are ready</td></tr>
+        <tr><td><code>--reverse</code></td><td>Port of a <a href="#server">server on your computer</a> that the app reaches at <code>localhost</code></td></tr>
+        <tr><td><code>--</code></td><td>Everything after it goes to <a href="#options"><code>flutter run</code></a></td></tr>
       </tbody>
     </table></div>
     <p>Common examples:</p>

@@ -14,11 +14,12 @@ pub use flutterlink_adb::{
 pub use flutterlink_config::{ConfigError, SavedDevice, Settings, Store};
 pub use flutterlink_devices::{Connected, Connection, Device, Paired, WirelessError};
 pub use flutterlink_flutter::{
-    Action, FlutterError, FlutterSdk, Request, RunEnd, RunError, RunEvent,
+    Action, FlutterError, FlutterOption, FlutterSdk, InvalidOption, Request, RunEnd, RunError,
+    RunEvent,
 };
 pub use flutterlink_projects::{Project, ProjectError, ProjectList};
 
-pub use run::{Controlled, RunTarget, run_channel};
+pub use run::{Controlled, RunOptions, RunTarget, run_channel};
 pub use update::{Installed, Update, UpdateError, check_update, install_update, installed};
 
 use std::path::Path;

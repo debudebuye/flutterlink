@@ -3,7 +3,9 @@
 use flutterlink_adb::DeviceState;
 use flutterlink_devices::Device;
 use flutterlink_flutter::control::{self, ControlServer, SessionInfo};
-use flutterlink_flutter::{Action, FlutterSdk, Request, RunEnd, RunEvent, RunSession};
+use flutterlink_flutter::{
+    Action, FlutterOption, FlutterSdk, Request, RunEnd, RunEvent, RunSession,
+};
 use flutterlink_process::system_env;
 use flutterlink_projects::Project;
 use serde::Serialize;
@@ -16,6 +18,15 @@ use crate::{Error, FlutterLink};
 pub struct RunTarget {
     pub project: Project,
     pub device: Device,
+}
+
+/// How to run it.
+#[derive(Debug, Clone, Default)]
+pub struct RunOptions {
+    /// Ports on this computer that the app reaches through `localhost`.
+    pub reverse: Vec<u16>,
+    /// More options for `flutter run`.
+    pub flutter: Vec<FlutterOption>,
 }
 
 /// A session another process is running, after acting on it.
@@ -38,6 +49,7 @@ impl FlutterLink {
         &self,
         project: Option<&str>,
         device: Option<&str>,
+        options: &RunOptions,
     ) -> Result<RunTarget, Error> {
         let wanted = project;
         let project = flutterlink_projects::resolve(&self.store, wanted)?;
@@ -64,6 +76,7 @@ impl FlutterLink {
             return Err(Error::SeveralDevices {
                 devices: ready,
                 project: wanted.map(str::to_owned),
+                more_options: !options.reverse.is_empty() || !options.flutter.is_empty(),
             });
         }
         let device = ready.pop().ok_or(Error::NoDevice)?;
@@ -75,18 +88,48 @@ impl FlutterLink {
     pub async fn run(
         &self,
         target: &RunTarget,
+        options: &RunOptions,
+        channel: (mpsc::Sender<Request>, mpsc::Receiver<Request>),
+        mut on_event: impl FnMut(RunEvent),
+    ) -> Result<RunEnd, Error> {
+        let sdk = FlutterSdk::locate(&self.settings, &system_env)?;
+        let serial = &target.device.serial;
+        let ports = flutterlink_devices::reverse(&self.adb()?, serial, &options.reverse).await?;
+        for port in &options.reverse {
+            on_event(RunEvent::Progress {
+                message: format!("localhost:{port} on the phone leads to this computer."),
+            });
+        }
+        let end = self
+            .run_session(&sdk, target, options, channel, &mut on_event)
+            .await;
+        let closed = ports.close().await;
+        if closed.is_err() && matches!(end, Ok(RunEnd::AppEnded)) {
+            on_event(RunEvent::Log {
+                text: "The phone can no longer reach this computer through localhost. Reconnect it and run the same command again.".into(),
+                error: true,
+            });
+        }
+        end
+    }
+
+    async fn run_session(
+        &self,
+        sdk: &FlutterSdk,
+        target: &RunTarget,
+        options: &RunOptions,
         channel: (mpsc::Sender<Request>, mpsc::Receiver<Request>),
         on_event: impl FnMut(RunEvent),
     ) -> Result<RunEnd, Error> {
         let (sender, requests) = channel;
-        let sdk = FlutterSdk::locate(&self.settings, &system_env)?;
         let project = &target.project;
-        let session = RunSession::start(&sdk.program(), &project.path, &target.device.serial)?;
+        let serial = &target.device.serial;
+        let session = RunSession::start(&sdk.program(), &project.path, serial, &options.flutter)?;
         let server = ControlServer::open(
             &self.store.sessions_dir(),
             &project.name,
             &project.path,
-            &target.device.serial,
+            serial,
             sender,
         )
         .await

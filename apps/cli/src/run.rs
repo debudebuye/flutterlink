@@ -2,7 +2,7 @@
 
 use std::io::IsTerminal;
 
-use flutterlink_core::{Action, Error, FlutterLink, Request, RunEnd, run_channel};
+use flutterlink_core::{Action, Error, FlutterLink, Request, RunEnd, RunOptions, run_channel};
 use tokio::sync::mpsc;
 
 use crate::{keys, output};
@@ -11,9 +11,10 @@ pub async fn run(
     link: &FlutterLink,
     project: Option<&str>,
     device: Option<&str>,
+    options: &RunOptions,
     json: bool,
 ) -> Result<RunEnd, Error> {
-    let target = link.run_target(project, device).await?;
+    let target = link.run_target(project, device, options).await?;
     output::progress(&format!(
         "Running {} on {}...",
         target.project.name,
@@ -25,7 +26,7 @@ pub async fn run(
     let _single_keys = interactive.then(|| keys::listen(sender.clone()));
     stop_on_ctrl_c(sender.clone());
     let end = link
-        .run(&target, (sender, requests), |event| {
+        .run(&target, options, (sender, requests), |event| {
             if json {
                 output::json_line(&event);
             } else {

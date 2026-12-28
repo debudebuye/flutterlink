@@ -2,9 +2,11 @@
 
 pub mod control;
 mod machine;
+mod options;
 mod run;
 
 pub use machine::Action;
+pub use options::{FlutterOption, InvalidOption};
 pub use run::{ActionResult, Request, RunEnd, RunError, RunEvent, RunSession};
 
 use std::fs;

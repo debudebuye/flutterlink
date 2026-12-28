@@ -6,6 +6,7 @@
 //! - `reachable`: the one address that accepts connections
 //! - `connected`: serials of the connected devices, one per line
 //! - `auto_connect`: serial that appears by itself after pairing
+//! - `reversed`: ports of the phone that lead to the computer, one per line
 //! - `log`: every command received
 
 use std::io::Write;
@@ -63,6 +64,25 @@ fn wireless(dir: &Path, args: &[&str]) {
             for serial in read("connected").lines() {
                 println!("{serial} device model:Pixel_7");
             }
+        }
+        ["-s", _, "reverse", "--list"] => print!("{}", read("reversed")),
+        ["-s", _, "reverse", "--no-rebind", phone, computer] if *phone != "tcp:1" => {
+            let list = read("reversed");
+            fs::write(
+                dir.join("reversed"),
+                format!("{list}UsbFfs {phone} {computer}\n"),
+            )
+            .unwrap();
+        }
+        ["-s", _, "reverse", "--remove", phone] => {
+            let list = read("reversed");
+            let wanted = format!(" {phone} ");
+            let left: Vec<&str> = list.lines().filter(|l| !l.contains(&wanted)).collect();
+            if left.len() == list.lines().count() {
+                fail();
+            }
+            let left: String = left.iter().map(|l| format!("{l}\n")).collect();
+            fs::write(dir.join("reversed"), left).unwrap();
         }
         ["-s", serial, "shell", _] => {
             let hardware = if serial.contains("OTHER") {

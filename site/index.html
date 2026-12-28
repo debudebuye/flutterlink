@@ -337,6 +337,21 @@ Android 14 (API 34)</pre>
        the code and port change each time it is opened</pre>
       </article>
       <article class="wide">
+        <h3>Reaches the server on your computer</h3>
+        <p>Testing with a local backend? Use <code>localhost</code> in your app, over USB or Wi-Fi. There is no IP address to look up, or to change when you switch networks. <em>From 0.4.4.</em></p>
+        <pre tabindex="0"><b class="p">$</b> flutterlink run --reverse 3000
+<i>Running shop_app on Pixel 7...</i>
+<i>localhost:3000 on the phone leads to this computer.</i>
+<b class="ok">The app is running.</b></pre>
+      </article>
+      <article>
+        <h3>Takes Flutter's options</h3>
+        <p>Flavors, env files and other options go after <code>--</code>, straight to <code>flutter run</code>. <em>From 0.4.4.</em></p>
+        <pre tabindex="0"><b class="p">$</b> flutterlink run -- --flavor dev
+
+<b class="p">$</b> flutterlink run -- --dart-define=DEV=1</pre>
+      </article>
+      <article class="wide">
         <h3>Made for scripts too</h3>
         <p>Every command takes <code>--json</code>. Errors go to stderr, and failures return a non-zero exit code.</p>
         <pre tabindex="0"><b class="p">$</b> flutterlink devices --json
@@ -384,6 +399,8 @@ Android 14 (API 34)</pre>
       <h3>Running</h3>
       <dl>
         <div><dt>run <span>[--project] [--device]</span></dt><dd>Run the app in the current folder, or the active project</dd></div>
+        <div><dt>run <span>--reverse &lt;port&gt;</span></dt><dd>Let the app reach a server on your computer at <code>localhost</code> (from 0.4.4)</dd></div>
+        <div><dt>run <span>-- &lt;options&gt;</span></dt><dd>Pass options to <code>flutter run</code>, such as <code>--flavor dev</code> (from 0.4.4)</dd></div>
         <div><dt>reload</dt><dd>Hot reload the running app and keep its state</dd></div>
         <div><dt>restart</dt><dd>Hot restart the running app with fresh state</dd></div>
         <div><dt>stop</dt><dd>Stop the running app</dd></div>

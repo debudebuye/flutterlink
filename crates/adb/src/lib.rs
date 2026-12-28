@@ -25,6 +25,8 @@ pub enum AdbError {
     PairingFailed(String),
     #[error("could not connect to {endpoint}: {reason}")]
     ConnectFailed { endpoint: Endpoint, reason: String },
+    #[error("port {port} on the phone already leads to {target}")]
+    PortTaken { port: u16, target: String },
     #[error("adb failed: {0}")]
     Failed(String),
 }
@@ -95,6 +97,28 @@ impl Adb {
     pub async fn mdns_services(&self) -> Result<Vec<MdnsService>, AdbError> {
         let out = self.run(["mdns", "services"]).await?;
         Ok(wireless::parse_services(&out.stdout))
+    }
+
+    /// Lists the ports of the phone that lead to this computer, as pairs of the
+    /// address on the phone and the one here, such as `tcp:3000`.
+    pub async fn reversed(&self, serial: &str) -> Result<Vec<(String, String)>, AdbError> {
+        let out = self.run(["-s", serial, "reverse", "--list"]).await?;
+        Ok(parse::parse_reversed(&out.stdout))
+    }
+
+    /// Leads a port on the phone to the same port here. Never replaces another use.
+    pub async fn reverse(&self, serial: &str, port: u16) -> Result<(), AdbError> {
+        let address = format!("tcp:{port}");
+        self.run(["-s", serial, "reverse", "--no-rebind", &address, &address])
+            .await
+            .map(drop)
+    }
+
+    pub async fn remove_reverse(&self, serial: &str, port: u16) -> Result<(), AdbError> {
+        let address = format!("tcp:{port}");
+        self.run(["-s", serial, "reverse", "--remove", &address])
+            .await
+            .map(drop)
     }
 
     /// Restarts the shared ADB server. This drops every wireless connection, also

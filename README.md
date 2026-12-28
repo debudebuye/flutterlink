@@ -27,6 +27,8 @@ real Android phone, and so does running over USB. Other phones, Linux and macOS 
 | `flutterlink project add [folder]` | Adds an app from any folder |
 | `flutterlink project <number, name or folder>` | Chooses the active project |
 | `flutterlink run [--project P] [--device D]` | Runs an app; press `r` to reload, `R` to restart or `q` to stop |
+| `flutterlink run --reverse 3000` | Lets the app reach a server on your computer at `localhost:3000` |
+| `flutterlink run -- --flavor dev` | Passes everything after `--` to `flutter run` |
 | `flutterlink reload`, `restart`, `stop` | Controls the running app from another terminal |
 | `flutterlink version` | Shows the installed version and where it is |
 | `flutterlink update [--check]` | Installs the latest version from GitHub, or only checks for one |

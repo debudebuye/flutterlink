@@ -5,7 +5,7 @@ use std::path::Path;
 use flutterlink_adb::{Adb, AdbError, PairingCode};
 use flutterlink_config::Store;
 use flutterlink_devices::{
-    Connection, Lan, WirelessError, connect, disconnect, find_pairing_endpoint, list, pair,
+    Connection, Lan, WirelessError, connect, disconnect, find_pairing_endpoint, list, pair, reverse,
 };
 use tempfile::TempDir;
 
@@ -71,6 +71,10 @@ impl Phone {
                 }
             }
         });
+    }
+
+    fn reversed(&self) -> String {
+        fs::read_to_string(self.dir.path().join("reversed")).unwrap()
     }
 
     fn log(&self) -> String {
@@ -343,4 +347,55 @@ async fn the_phones_own_answer_beats_an_old_port_remembered_by_adb() {
         .await
         .unwrap();
     assert_eq!(connected.device.serial, "10.0.0.2:5002");
+}
+
+#[tokio::test]
+async fn reversed_ports_are_closed_again_except_those_already_open() {
+    let phone = Phone::new("", "");
+    let before = "UsbFfs tcp:8081 tcp:8081\n";
+    phone.set("reversed", before);
+    let ports = reverse(&phone.adb, "USB1", &[3000, 8081, 3000])
+        .await
+        .unwrap();
+    assert_eq!(
+        phone.reversed(),
+        format!("{before}UsbFfs tcp:3000 tcp:3000\n")
+    );
+    assert!(phone.log().contains("-s USB1 reverse --no-rebind"));
+    ports.close().await.unwrap();
+    assert_eq!(phone.reversed(), before);
+}
+
+#[tokio::test]
+async fn a_port_with_another_use_is_kept_and_nothing_stays_open() {
+    let phone = Phone::new("", "");
+    let before = "UsbFfs tcp:8081 tcp:9000\n";
+    phone.set("reversed", before);
+    let result = reverse(&phone.adb, "USB1", &[3000, 8081]).await;
+    assert!(matches!(
+        result,
+        Err(AdbError::PortTaken { port: 8081, target }) if target == "tcp:9000"
+    ));
+    assert_eq!(phone.reversed(), before);
+
+    // One that ADB refuses, after another was opened.
+    assert!(reverse(&phone.adb, "USB1", &[3000, 1]).await.is_err());
+    assert_eq!(phone.reversed(), before);
+}
+
+#[tokio::test]
+async fn closing_reports_a_port_that_is_already_gone() {
+    let phone = Phone::new("", "");
+    phone.set("reversed", "");
+    let ports = reverse(&phone.adb, "USB1", &[3000]).await.unwrap();
+    phone.set("reversed", "");
+    assert!(ports.close().await.is_err());
+}
+
+#[tokio::test]
+async fn without_ports_adb_is_not_used() {
+    let phone = Phone::new("", "");
+    let ports = reverse(&phone.adb, "USB1", &[]).await.unwrap();
+    ports.close().await.unwrap();
+    assert_eq!(phone.log(), "");
 }
