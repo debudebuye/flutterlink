@@ -227,7 +227,7 @@ flutterlink doctor</pre>
       <li>
         <h3>Run your app</h3>
         <p>Choose a project as usual, then type <code>flutterlink run</code>.</p>
-        <p>If several devices are ready, copy the serial from the list: <code>flutterlink run --device R58M123ABC</code>.</p>
+        <p>If several devices are ready, FlutterLink shows the full command to copy, such as <code>flutterlink run --device R58M123ABC</code>.</p>
       </li>
     </ol>
   </section>
@@ -492,6 +492,10 @@ Android 14 (API 34)</pre>
       <details>
         <summary>Two of my projects have the same name. How do I choose one?</summary>
         <p>Run <code>flutterlink projects</code> and use the number in front of it, as in <code>flutterlink project 12</code>. The full folder in quotes also works.</p>
+      </details>
+      <details>
+        <summary>I renamed or moved my project. Why is it missing?</summary>
+        <p>From version 0.4.2, <code>flutterlink projects</code> notices this and searches your user folder again. In older versions, run <code>flutterlink projects --scan</code>. If the project is outside your user folder, use <code>flutterlink project add</code> with its new folder in quotes. The name in the list comes from <code>pubspec.yaml</code>, so renaming the folder does not change it. If it was your active project, choose it again.</p>
       </details>
       <details>
         <summary>Why does the first run take several minutes?</summary>
