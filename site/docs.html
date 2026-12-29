@@ -171,9 +171,22 @@ flutterlink run</pre>
     <p class="note"><strong>App data.</strong> A debug version is installed. If the phone has the same app from the Play Store, Flutter may have to uninstall that one first, and its data goes with it.</p>
 
     <h2 id="server">Use a server on your computer</h2>
-    <p>From version 0.4.4, an app on the phone can reach a server on your computer through <code>localhost</code>, over USB or Wi-Fi. Give the server's port:</p>
-    <pre tabindex="0">flutterlink run --reverse 3000</pre>
-    <p>This opens the connection, but does not change your app. The app itself has to use <code>http://localhost:3000</code> as the address. For several servers, repeat the option: <code>--reverse 3000 --reverse 8080</code>.</p>
+    <p>On the phone, <code>localhost</code> means the phone itself, so an app cannot find a server that runs on your computer. From version 0.4.4, <code>--reverse</code> makes one port on the phone lead to the same port on your computer, over USB or Wi-Fi:</p>
+    <pre tabindex="0">flutterlink run --reverse 3000
+
+<i>the app asks for  localhost:3000 on the phone
+and reaches       port 3000 on your computer</i></pre>
+    <p><code>3000</code> is only an example. Use the port that your server shows when it starts:</p>
+    <div class="table choices"><table>
+      <thead><tr><th>Your server shows</th><th>Command</th></tr></thead>
+      <tbody>
+        <tr><td><code>http://localhost:3000</code></td><td><code>flutterlink run --reverse 3000</code></td></tr>
+        <tr><td><code>http://localhost:8080</code></td><td><code>flutterlink run --reverse 8080</code></td></tr>
+        <tr><td><code>http://127.0.0.1:8000</code></td><td><code>flutterlink run --reverse 8000</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>You do not need it for Firebase, Supabase or another online server. The name comes from <code>adb reverse</code>, the ADB command behind it.</p>
+    <p><code>--reverse</code> opens the connection, but does not change your app. The app itself has to use <code>localhost</code> with that port as the address, such as <code>http://localhost:3000</code>. For several servers, repeat the option: <code>--reverse 3000 --reverse 8080</code>.</p>
     <p>The port is closed again when the app stops. If the phone disconnects while the app runs, reconnect it and run the same command again.</p>
 
     <h2 id="options">Flavors, env files and other Flutter options</h2>
