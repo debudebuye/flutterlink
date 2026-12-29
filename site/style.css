@@ -209,6 +209,14 @@ th, td { padding: .65rem 1rem .65rem 0; border-bottom: 1px solid var(--line); te
 th { font-weight: 600; }
 td { color: var(--soft); }
 td:first-child { color: var(--ink); white-space: nowrap; }
+.choices td, .choices td:first-child { white-space: normal; }
+.choices code { white-space: nowrap; }
+@media (max-width: 48rem) {
+  .choices thead { display: none; }
+  .choices td { display: block; padding-block: .7rem 0; border: 0; }
+  .choices td + td { padding-block: .1rem .7rem; border-bottom: 1px solid var(--line); }
+  .choices code { white-space: normal; }
+}
 footer { margin-top: clamp(5rem, 10vw, 8.5rem); padding-block: 2.25rem 3.5rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--soft); }
 footer p + p { margin-top: 1rem; max-width: 46rem; }
 .links { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; }

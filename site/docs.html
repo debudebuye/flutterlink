@@ -142,6 +142,22 @@ flutterlink run</pre>
     </ol>
 
     <h2 id="running">Run and reload</h2>
+    <h3 id="which">Which command do I need?</h3>
+    <div class="table choices"><table>
+      <thead><tr><th>Your situation</th><th>Command</th></tr></thead>
+      <tbody>
+        <tr><td>Your app uses Firebase, Supabase or another online server</td><td><code>flutterlink run</code></td></tr>
+        <tr><td><a href="#server">Your server runs on this computer</a></td><td><code>flutterlink run --reverse 3000</code></td></tr>
+        <tr><td><a href="#options">You use flavors</a></td><td><code>flutterlink run -- --flavor dev</code></td></tr>
+        <tr><td><a href="#options">You use an env file</a></td><td><code>flutterlink run -- --dart-define-from-file=.env</code></td></tr>
+        <tr><td>You want another project, just this once</td><td><code>flutterlink run -p habit_tracker</code></td></tr>
+        <tr><td><a href="#several">Several phones are connected</a></td><td><code>flutterlink run -d R58M123ABC</code></td></tr>
+        <tr><td>You need a local server and a flavor</td><td><code>flutterlink run --reverse 3000 -- --flavor dev</code></td></tr>
+      </tbody>
+    </table></div>
+    <p>FlutterLink's options go before the <code>--</code>, and Flutter's go after it.</p>
+
+    <h3 id="keys">While the app runs</h3>
     <p>While <code>flutterlink run</code> is open, these keys work without Enter:</p>
     <div class="table"><table>
       <thead><tr><th>Key</th><th>Action</th></tr></thead>
@@ -157,7 +173,7 @@ flutterlink run</pre>
     <h2 id="server">Use a server on your computer</h2>
     <p>From version 0.4.4, an app on the phone can reach a server on your computer through <code>localhost</code>, over USB or Wi-Fi. Give the server's port:</p>
     <pre tabindex="0">flutterlink run --reverse 3000</pre>
-    <p>In the app, use <code>http://localhost:3000</code> as the address. For several servers, repeat the option: <code>--reverse 3000 --reverse 8080</code>.</p>
+    <p>This opens the connection, but does not change your app. The app itself has to use <code>http://localhost:3000</code> as the address. For several servers, repeat the option: <code>--reverse 3000 --reverse 8080</code>.</p>
     <p>The port is closed again when the app stops. If the phone disconnects while the app runs, reconnect it and run the same command again.</p>
 
     <h2 id="options">Flavors, env files and other Flutter options</h2>
@@ -170,6 +186,7 @@ flutterlink run -- --dart-define-from-file=.env
 
 <i># a local server, with its address given to the app</i>
 flutterlink run --reverse 3000 -- --dart-define=API_URL=http://localhost:3000</pre>
+    <p><code>API_URL</code> is only an example. Use the name that your code reads, as in <code>String.fromEnvironment("API_URL")</code>.</p>
     <p>File names start from the project folder, not from the folder your terminal is in. FlutterLink's own options, such as <code>--project</code> and <code>--device</code>, go before the <code>--</code>. The options are not remembered for the next run.</p>
 
     <h2 id="several">Several apps at once</h2>
@@ -455,6 +472,7 @@ flutterlink stop [app]</pre>
         <tr><td>Your local network</td><td>To find phones with Wireless debugging on</td></tr>
         <tr><td>GitHub</td><td>To look for and download updates, with the <code>curl</code> and <code>tar</code> of your system. GitHub sees your IP address, as every website does</td></tr>
         <tr><td>A private port on your computer</td><td>So that <code>reload</code>, <code>restart</code> and <code>stop</code> work from another terminal while an app runs. Other computers cannot reach it, and it needs a secret key that changes for each run</td></tr>
+        <tr><td>A port you name with <code>--reverse</code></td><td>So that apps on the phone can reach the server on that port of your computer while your app runs. Nothing is opened unless you use this option</td></tr>
       </tbody>
     </table></div>
     <p>The install command also adds the program's folder to your own PATH. On macOS and Linux, that is one line in your shell's startup file.</p>
