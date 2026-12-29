@@ -12,6 +12,12 @@ terminal. Free and local-first: no account, no cloud, no telemetry.
 
 **[Website and live demo](https://debudebuye.github.io/flutterlink/)** · **[Documentation](https://debudebuye.github.io/flutterlink/docs.html)**
 
+<p align="center">
+  <img src="docs/assets/tour-full-light.gif" alt="The usual four steps to run a Flutter app over Wi-Fi compared with flutterlink run, the install commands, then a simulated terminal and phone: check your tools, pair a phone, choose an app, run it with a local server, reload, restart and stop" width="100%">
+</p>
+
+The tour is simulated. Its text follows what FlutterLink really prints.
+
 **Early development.** Wireless pairing, connecting and running apps work on Windows 11 with a
 real Android phone, and so does running over USB. Other phones, Linux and macOS still need testing.
 
