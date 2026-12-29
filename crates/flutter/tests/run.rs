@@ -64,8 +64,26 @@ async fn failed_launch_is_an_error_with_its_output() {
             }
         })
         .await;
-    assert!(matches!(result, Err(RunError::LaunchFailed)));
+    assert!(matches!(
+        result,
+        Err(RunError::LaunchFailed {
+            install_failure: None
+        })
+    ));
     assert_eq!(errors, ["Gradle task failed"]);
+}
+
+#[tokio::test]
+async fn failed_launch_names_the_install_failure() {
+    let (_sender, requests) = mpsc::channel(1);
+    let result = start("no-space").drive(requests, |_| {}).await;
+    let Err(RunError::LaunchFailed { install_failure }) = result else {
+        panic!("{result:?}");
+    };
+    assert_eq!(
+        install_failure.as_deref(),
+        Some("INSTALL_FAILED_INSUFFICIENT_STORAGE")
+    );
 }
 
 #[tokio::test]

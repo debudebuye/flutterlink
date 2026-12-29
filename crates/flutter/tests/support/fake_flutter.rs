@@ -1,7 +1,8 @@
 //! Stands in for `flutter run --machine` in tests. Never shipped.
 //!
-//! The device name chooses the behaviour: `ok`, `fails`, `slow` (never finishes
-//! building) or `stubborn` (ignores every request to stop).
+//! The device name chooses the behaviour: `ok`, `fails`, `no-space` (Android
+//! rejects the install), `slow` (never finishes building) or `stubborn` (ignores
+//! every request to stop).
 
 use std::io::stdin;
 use std::thread::sleep;
@@ -16,6 +17,13 @@ fn main() {
     match device.as_str() {
         "fails" => {
             eprintln!("Gradle task failed");
+            std::process::exit(1);
+        }
+        "no-space" => {
+            eprintln!(
+                "adb: failed to install app.apk: Failure [INSTALL_FAILED_INSUFFICIENT_STORAGE]"
+            );
+            eprintln!("Error launching application on phone.");
             std::process::exit(1);
         }
         "slow" => {

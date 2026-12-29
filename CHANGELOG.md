@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- When Android rejects an install, `run` suggests a next step for the common
+  `INSTALL_FAILED_*` codes, such as freeing space on the phone
+
 ## 0.4.4 - 2026-12-28
 
 Reaches a server on your computer without its IP address, and accepts Flutter's own options.
